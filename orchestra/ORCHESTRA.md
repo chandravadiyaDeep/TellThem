@@ -203,3 +203,122 @@ A task is complete only when:
 ## 14. Required next action
 
 Each squad must produce its architecture handoff using the matching assignment in this folder and submit its report in `task-reports/`. Orchestra then reconciles the reports and presents unresolved owner decisions. No implementation starts until the owner explicitly authorizes it.
+
+
+# 15.1 OWNER CONFIRMATION & MASTER EXECUTION PLAN — VERSION 1.1
+
+Recorded: 2026-11-30. The owner confirmed that VISION.md is ready and instructed Orchestra to read it, create the full plan, assign tasks to all squads, require reports after task completion, and notify the owner before squad execution. For planning, this is treated as the approved product direction. The original status line in VISION.md remains unchanged; this addendum records the subsequent owner confirmation.
+
+## Current programme state
+- Vision review: COMPLETE.
+- Orchestra planning and assignment package: COMPLETE after this update.
+- Four squad work packages: ASSIGNED / READY.
+- Squad execution: NOT STARTED — awaiting the owner's explicit start instruction.
+- Application implementation: NOT AUTHORIZED.
+- Live payments and production deployment: NOT AUTHORIZED.
+
+## Master execution sequence
+
+### Stage 0 — Orchestra preparation (current; Orchestra-owned)
+- ORC-001 Read VISION.md end-to-end and extract product, commercial, architecture, privacy, referral, payment, PDF, security, testing and pilot constraints.
+- ORC-002 Inspect current repository state and record gaps against the vision.
+- ORC-003 Assign work packages and stable task IDs to the four permanent squads.
+- ORC-004 Define dependencies, parallel work, handoff format and report cadence.
+- ORC-005 Publish the consolidated execution plan and common squad prompt.
+Exit evidence: this document, four squad briefs and five report registers updated in the repository. No application code changed.
+
+### Stage 1 — Four parallel architecture handoffs (owner start instruction required)
+All four squads work in parallel within their domains. Deliverables are architecture/specification documents, not application implementation.
+
+| Workstream | Task IDs | Accountable squad | Required handoff |
+|---|---|---|---|
+| Backend/data | BE-001 to BE-009 | Backend + Database | Current-state audit, target architecture, ERD, schema proposal, API contract, referral/order/commission/PDF contracts and test plan |
+| Product experience | UI-001 to UI-009 | UI/UX | Existing UI audit, customer journeys, screen/state map, wireframes, preview/paywall proposal, API needs, accessibility and UI test plan |
+| Payments | PAY-001 to PAY-010 | Payments | Merchant readiness evidence, payment sequence/state machine, verification/webhook contract, commission/refund/reconciliation rules and sandbox matrix |
+| Security | SEC-001 to SEC-010 | Security | Threat model, trust boundaries, data classification, access matrix, privacy/retention controls, abuse cases and security test plan |
+
+Parallelism:
+- Backend and Payments jointly define order/payment/entitlement contracts.
+- Backend and UI/UX jointly define frontend/API payloads and recovery UX.
+- Security independently reviews all proposed flows.
+- UI/UX may propose a preview boundary, but it remains OPEN until owner approval.
+- A squad marks a task DONE only when its deliverable and evidence exist.
+
+### Stage 2 — Orchestra integration and architecture reconciliation
+- ORC-010 Review all four reports against task IDs and acceptance criteria.
+- ORC-011 Reconcile API paths, schemas, names, state enums, errors and idempotency.
+- ORC-012 Reconcile order/payment/refund/commission/entitlement transitions.
+- ORC-013 Reconcile referral attribution, signed token and privacy/storage approach.
+- ORC-014 Reconcile PDF generation, preview consistency, transient content and paid recovery.
+- ORC-015 Reconcile customer, creator and admin authorization boundaries.
+- ORC-016 Create ADRs and label decisions LOCKED / PROPOSED / OPEN / DEFERRED / REJECTED.
+- ORC-017 Publish integrated architecture, dependency graph, risk register and implementation backlog.
+- ORC-018 Present unresolved commercial/legal/hosting decisions to the owner.
+Exit: contracts are consistent, open decisions are visible, and owner approves architecture and explicitly authorizes implementation.
+
+### Stage 3 — Technical foundation
+- Backend: FastAPI skeleton, environment/configuration, database connection and migrations, health endpoints, typed schemas, redacted logging and CI tests.
+- UI/UX: frontend API client/configuration, routing and global loading/error/empty states.
+- Payments: sandbox configuration and provider test fixtures; no live charges.
+- Security: secrets, CORS, headers, rate limits, dependency scanning, RLS and baseline authorization review.
+- Orchestra: integration review, test-environment readiness and migration/rollback review.
+Exit: frontend/backend/database connect safely in non-production; tests and baseline security checks pass.
+
+### Stage 4 — Core business engine
+- Backend: affiliate records, referral resolution, order records, state transitions, commission ledger, admin API foundations and audit records.
+- Payments: payment contracts, event model and reconciliation interface.
+- UI/UX: customer flow and minimum pilot admin screens integrated against agreed contracts.
+- Security: authorization, RLS, referral abuse and input validation review.
+- Orchestra: integrated business-record review.
+Exit: referral, order and commission rules can be tested without live payment.
+
+### Stage 5 — Payment integration (sandbox only)
+- Payments leads Razorpay sandbox order creation, checkout, signature verification, webhooks, duplicate/out-of-order handling, refund and reconciliation.
+- Backend integrates payment states and atomic entitlement/commission boundaries.
+- UI/UX integrates checkout, pending, failure, verified success and retry states.
+- Security tests payment tampering, webhook spoof/replay, secret leakage and authorization.
+- Orchestra reconciles provider and database evidence.
+Exit: all payment sandbox scenarios pass; live payments remain disabled.
+
+### Stage 6 — Paid PDF fulfilment
+- Backend implements transient letter assembly, PDF generation, entitlement checks, streaming and secure retry.
+- UI/UX removes/blocks the legacy client-side full-PDF bypass and delivers the paid journey.
+- Payments verifies entitlement is granted only for captured/verified payment and handles refund implications.
+- Security tests unpaid access, guessed IDs, cache leakage, replay, log leakage and temporary-data disposal.
+- Orchestra validates the full customer journey.
+Exit: paid PDF journey passes; unpaid/failed/refunded access is denied according to approved policy.
+
+### Stage 7 — Affiliate and admin operations
+- Backend implements creator lifecycle, attribution, commission ledger, admin operations and exports.
+- Payments validates calculations, reversals and reconciliation.
+- UI/UX completes minimum creator/admin experience; admin-generated statements are acceptable for the initial pilot.
+- Security tests creator isolation and privileged admin operations.
+- Orchestra verifies click-to-order-to-commission-to-payout traceability.
+Exit: one eligible order creates at most one commission and financial records reconcile.
+
+### Stage 8 — Integrated hardening and launch readiness
+All squads complete unit, integration, end-to-end, responsive, accessibility, security, abuse, recovery, backup/restore, monitoring, support and operational tests. Orchestra runs the integrated acceptance matrix and publishes a release recommendation.
+Exit: VISION release gates pass; no unresolved critical/high security issue; merchant/commercial/legal readiness is confirmed; owner explicitly approves production.
+
+### Stage 9 — Controlled pilot
+Owner approves pilot start; onboard 10 creators; run 14 days; target 100 verified paid PDFs (target, not guarantee or sole pass/fail criterion); reconcile payments, refunds, commissions and fulfilment; review conversion, creator quality and net contribution; Orchestra recommends continue, adjust or pause.
+
+## Task and report discipline
+1. Every task has one accountable squad and a stable ID.
+2. Squad updates its own task-reports file after each task changes state; do not wait for the entire workstream.
+3. Allowed statuses: NOT STARTED, IN PROGRESS, BLOCKED, DONE, PROPOSED, NEEDS REVIEW.
+4. DONE requires evidence: file path/section, PR/commit, test output, diagram or reviewed decision.
+5. Every report states remaining work and next owner/action.
+6. A blocked task states the exact blocker, resolver and parallel work that can continue.
+7. At workstream completion, submit a consolidated handoff in that squad's report.
+8. Orchestra reviews each handoff as ACCEPTED, CHANGES REQUESTED or BLOCKED.
+9. Preserve historical report entries; append dated updates.
+10. No squad starts application implementation until Stage 2 exits and owner explicitly authorizes it.
+11. No live payment, production secret, production deployment or real creator payout without separate owner authorization.
+12. Never commit secrets, customer answers, recipient names, PDF contents or payment credentials to reports.
+
+## Owner decision queue after squad analysis
+Confirm production domain/support contact; Render/Supabase readiness; Razorpay merchant onboarding and actual fees; exact preview boundary; admin identity/roles; referral storage and consent; PDF recovery method; refund/cancellation policy; commission hold/minimum/payout schedule; Indian legal, privacy, consumer, tax and affiliate payout review.
+
+## Orchestra completion boundary
+Orchestra's current assignment is planning and documentation only. Once all ten documents are updated, this stage is complete and the owner can issue the common squad start prompt. Squad execution and implementation are separate gates. Orchestra will not claim either has started or completed without reports and evidence.
