@@ -117,3 +117,18 @@ Current UI-001..UI-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Owner/Orchestra to approve production routes/domain and referral consent/storage policy.
 - **Next actions:** Reconcile with Backend referral and order architecture.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — UI-004 — Architecture task completion (Version 1.2)
+- **Task ID:** UI-004
+- **Task description:** Specify recipient selection/name, exactly seven prompts, navigation, editing, unanswered prompts and progress states.
+- **Status:** DONE — UI-owned architecture deliverable completed; cross-squad integration/owner decisions remain explicitly open where noted.
+- **Work completed:** Documented session invariants, seven-step state model, validation matrix, name/question/answer constraints, back/forward preservation, review/edit and stale-preview invalidation. Preserved skip behavior as a proposal because current app permits skipping.
+- **Deliverable file paths:** docs/architecture/UI_UX_ARCHITECTURE.md §3.3–3.5 and §4.
+- **Technical decisions and rationale:** Documented session invariants, seven-step state model, validation matrix, name/question/answer constraints, back/forward preservation, review/edit and stale-preview invalidation. Preserved skip behavior as a proposal because current app permits skipping.
+- **Tests or verification evidence:** Compared specification to actual App.jsx and questions.json; no test framework executed.
+- **Dependencies on other squads:** Backend must validate enum, selected question IDs, name/answer bounds and session membership.
+- **Security/privacy considerations:** Answers remain transient; no URLs, logs or analytics; escaped text rendering.
+- **Risks and unresolved issues:** Owner approval required for skip behavior, 40-char name max and 1200-char answer max/Unicode counting.
+- **Next actions:** Backend to publish canonical validation schema; owner to confirm optional answer policy.
+- **Implementation started?:** NO.
