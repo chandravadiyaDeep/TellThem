@@ -16,6 +16,9 @@
 | SEC-005 | Auth, authorization and RLS | DONE | security/SECURITY_ARCHITECTURE.md §5 | Documented; implementation verification remains outstanding. |
 | SEC-006 | API/browser/deployment security | DONE | security/SECURITY_ARCHITECTURE.md §6 | Documented; implementation verification remains outstanding. |
 | SEC-007 | Payment/webhook threats | DONE | security/SECURITY_ARCHITECTURE.md §7 | Documented; implementation verification remains outstanding. |
+| SEC-008 | Referral abuse threats | DONE | security/SECURITY_ARCHITECTURE.md §8 | Documented; implementation verification remains outstanding. |
+| SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
+| SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |t/webhook threats | DONE | security/SECURITY_ARCHITECTURE.md §7 | Documented; implementation verification remains outstanding. |
 | SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
 | SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
 | SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |t/webhook threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
@@ -194,4 +197,19 @@ Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's 
 - **Dependencies on other squads:** Payments owns provider lifecycle/signature/event contract; Backend owns transactional persistence; Security independently retests.
 - **Risks and unresolved issues:** Exact capture semantics, refund/dispute events and secret rotation procedure need Payments specification.
 - **Next actions:** Payments deliver state machine and sandbox matrix; Backend align DB idempotency; later run negative tests.
+- **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — SEC-008 completed (architecture documentation)
+
+- **Task ID:** SEC-008
+- **Task description:** Referral and creator fraud analysis
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Defined server-side last-eligible-click attribution, opaque token design, expiry, immutable order snapshot, cookie attributes, self-referral and click-injection controls, dashboard isolation.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-008 section mapping in the task traceability table).
+- **Technical decisions and rationale:** Preserve 30-day same-browser/device rule; creator slug and client token are never authoritative; no IP-only self-referral rejection.
+- **Tests / verification evidence:** Architecture threat analysis; no browser matrix or fraud test run.
+- **Dependencies on other squads:** Backend attribution contract; UI browser storage; owner/domain topology and eligibility timing decisions.
+- **Risks and unresolved issues:** GitHub Pages and Render are cross-site; third-party-cookie restrictions may break persistence; active creator timing is open.
+- **Next actions:** Orchestra choose domain/storage approach and eligibility timing; Backend design attribution record.
 - **Security sign-off issued?:** NO.
