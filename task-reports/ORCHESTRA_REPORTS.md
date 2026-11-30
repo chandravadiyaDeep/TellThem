@@ -220,3 +220,45 @@ All four assigned architecture squads have submitted an open pull request agains
 3. Resolve contradictions or return targeted changes to squads through PR reviews.
 4. Publish integrated architecture and owner decision pack.
 5. Obtain owner approval before any architecture merge or implementation phase as required by governance.
+
+
+# 2026-11-30 — Orchestra architecture review and merge decision (Version 1.3)
+
+## Review outcome
+Orchestra reviewed the four documentation-only pull requests, their task reports and the core architecture specifications. The connected GitHub identity is the PR author, so GitHub rejected formal APPROVE reviews on those self-authored PRs (422: "Review Can not approve your own pull request"). Orchestra therefore recorded substantive review comments on each PR, then merged the four documentation-only handoffs under the owner's explicit delegation to make the approval decision.
+
+| Squad | PR | Orchestra disposition | Squash merge commit |
+|---|---|---|---|
+| Backend + Database | [#5](https://github.com/chandravadiyaDeep/TellThem/pull/5) | ACCEPTED — documentation baseline | `05e0c01889a6b7c3c2fd234084d07af54228b6a6` |
+| Payments | [#2](https://github.com/chandravadiyaDeep/TellThem/pull/2) | ACCEPTED — documentation baseline; PAY-001 blocked, PAY-008/009 proposed | `8ab5652c957bf7c1a75ff71ec51fa0f9151774bc` |
+| Security | [#3](https://github.com/chandravadiyaDeep/TellThem/pull/3) | ACCEPTED — documentation baseline; no production security sign-off | `098b75a0d327f16d632b11bb917d664a896ebf10` |
+| UI/UX | [#4](https://github.com/chandravadiyaDeep/TellThem/pull/4) | ACCEPTED — documentation baseline; owner decisions remain open | `8ed4b3d56fe744aa4b3dcf082bd9c381a7dd86d9` |
+
+All four PRs were merged successfully. They contained architecture documents and squad report updates only. No application code, migrations, secrets, production configuration or deployment changes were merged.
+
+## Integrated architecture
+Created `docs/architecture/INTEGRATED_ARCHITECTURE.md` as the canonical cross-squad baseline. It consolidates:
+- Locked product/commercial invariants.
+- Canonical TellThem `/api/v1` routes and distinction from Razorpay's external API.
+- Separate order/payment/entitlement/commission/refund/payout/webhook aggregates.
+- Captured-payment gate and idempotent callback/webhook convergence.
+- Referral attribution and same-site cookie constraint.
+- Partial preview and server-side PDF/no-store/recovery contract.
+- Database/RLS/privacy/security gates, squad ownership, delivery sequence and owner decision register.
+
+## Integrated review conclusions
+- The four squads are accepted as having completed their assigned architecture documentation. Their DONE statuses do not mean runtime implementation/tests are complete.
+- The exact preview boundary, editing policy, production domain/cookie transport, transient content store/TTL, admin identity, creator active-state timing, refund/chargeback policy, payout policy, Razorpay merchant readiness, hosting/operations and legal/accounting matters remain OPEN.
+- Payments PAY-001 remains BLOCKED pending merchant-specific evidence. PAY-008 and PAY-009 remain policy proposals.
+- No CI/status checks were configured/reported for these documentation-only PRs; review was by source/document inspection.
+- No implementation, migration, live payment, production deployment or launch authorization is granted.
+
+## Orchestra task status
+| Task ID | Work | Status | Evidence |
+|---|---|---|---|
+| ORC-007 | Receive and inspect all four squad handoffs | DONE | PR #2–#5 inspected |
+| ORC-008 | Reconcile API/data/payment/referral/PDF/security contracts | DONE — baseline published | `docs/architecture/INTEGRATED_ARCHITECTURE.md` |
+| ORC-009 | Publish integrated architecture and owner decision pack | DONE — owner decisions remain OPEN | Integrated architecture §12 |
+
+## Next gate
+The next stage is owner decision closure and implementation-ready ADR preparation. Application implementation remains NOT AUTHORIZED until the owner explicitly opens that phase. Live Razorpay/production deployment require separate release authorization.
