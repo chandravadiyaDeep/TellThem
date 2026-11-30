@@ -162,3 +162,18 @@ Current UI-001..UI-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Payments/Backend must finalize canonical states, callback/return semantics, verification latency, refund/chargeback mapping.
 - **Next actions:** Payments squad publishes state machine; Backend publishes order/status response.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — UI-007 — Architecture task completion (Version 1.2)
+- **Task ID:** UI-007
+- **Task description:** Define download/recovery journey for verified paid order after refresh, tab close or network failure without customer account.
+- **Status:** DONE — UI-owned architecture deliverable completed; cross-squad integration/owner decisions remain explicitly open where noted.
+- **Work completed:** Defined paid PDF delivery, refresh/redirect reconciliation, delayed generation, interrupted download and retry states. Identified that memory/sessionStorage alone cannot recover after tab close; documented recovery capability options and security gate.
+- **Deliverable file paths:** docs/architecture/UI_UX_ARCHITECTURE.md §6 and §12 UI-T23–UI-T26.
+- **Technical decisions and rationale:** Defined paid PDF delivery, refresh/redirect reconciliation, delayed generation, interrupted download and retry states. Identified that memory/sessionStorage alone cannot recover after tab close; documented recovery capability options and security gate.
+- **Tests or verification evidence:** Recovery logic reviewed against accountless VISION requirement; no implementation or security sign-off claimed.
+- **Dependencies on other squads:** Requires entitlement-aware download and recovery/status endpoints from Backend.
+- **Security/privacy considerations:** No raw order ID as authorization; no bearer secret in URL; restrictive caching and no answer/PDF logging.
+- **Risks and unresolved issues:** Backend/Security/Owner must choose recovery capability and approve expiry, storage, rotation, replay controls and cross-origin design.
+- **Next actions:** Backend + Security design and test recovery mechanism before UI integration.
+- **Implementation started?:** NO.
