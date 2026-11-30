@@ -87,3 +87,18 @@ Current UI-001..UI-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Owner/Orchestra to confirm name/answer validation limits and content rights; Security to approve storage/analytics.
 - **Next actions:** Backend/Security review data handling; UI implementation remains unauthorized.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — UI-002 — Architecture task completion (Version 1.2)
+- **Task ID:** UI-002
+- **Task description:** Map existing free flow to paid journey and identify all client-side full-PDF bypass paths.
+- **Status:** DONE — UI-owned architecture deliverable completed; cross-squad integration/owner decisions remain explicitly open where noted.
+- **Work completed:** Traced makePdf(), downloadPdf(), shareLetter(), preview stage and jsPDF import. Identified direct pre-payment download, native share blob, fallback download and full editable preview as bypasses. Specified removal/replacement and post-verification delivery boundary.
+- **Deliverable file paths:** docs/architecture/UI_UX_ARCHITECTURE.md §1.2–1.4, §3.6, §5–6, §12 UI-T12–UI-T15.
+- **Technical decisions and rationale:** Traced makePdf(), downloadPdf(), shareLetter(), preview stage and jsPDF import. Identified direct pre-payment download, native share blob, fallback download and full editable preview as bypasses. Specified removal/replacement and post-verification delivery boundary.
+- **Tests or verification evidence:** Manual call-graph/source inspection; no code modified and no live payment test.
+- **Dependencies on other squads:** Requires backend-only final PDF generation, entitlement status and authorized download/recovery contract.
+- **Security/privacy considerations:** No complete artifact in preview response, DOM, client state or bundled generation path; no answer text in URLs/telemetry.
+- **Risks and unresolved issues:** Backend/Security to approve entitlement and recovery; Orchestra to approve preview boundary.
+- **Next actions:** Backend/Security must validate proposed bypass-removal requirements before implementation.
+- **Implementation started?:** NO.
