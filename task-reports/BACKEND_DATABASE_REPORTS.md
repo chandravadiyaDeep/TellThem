@@ -50,3 +50,23 @@
 - Result: ACCEPTED / CHANGES REQUESTED / BLOCKED
 - Required corrections:
 - Follow-up report reference:
+
+
+# 2026-11-30 — Execution assignment status (Version 1.1)
+
+Workstream: READY / ASSIGNED — awaiting owner start instruction. Application implementation: NOT AUTHORIZED.
+
+Architecture handoff tasks are BE-001 through BE-009 in orchestra/BACKEND_DATABASE.md:
+1. BE-001 repository audit and migration gap.
+2. BE-002 backend/deployment architecture.
+3. BE-003 ERD, data dictionary and schema proposal.
+4. BE-004 REST API contract.
+5. BE-005 transaction/idempotency and state contract.
+6. BE-006 referral attribution design.
+7. BE-007 transient PDF/entitlement/recovery design.
+8. BE-008 environment, backup, restore and observability.
+9. BE-009 tests, dependencies and implementation plan.
+
+After every task completion or blocker, append a dated entry with task ID, status, deliverable path, evidence, affected interfaces, dependencies, decisions required and next action. Submit a consolidated handoff after all assigned tasks are addressed.
+
+Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's common squad start prompt, then begin BE-001. Do not write code, create migrations or change deployment configuration during this architecture handoff.
