@@ -154,3 +154,17 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Existing GitHub Pages and proposed Render default origins are cross-site; third-party cookies may be blocked. Cookie consent and retention are open. Self-referral cannot be perfectly detected without disproportionate data collection. Affiliate suspension timing is unresolved.
 - **Next actions:** BE-007 PDF transient processing/recovery; BE-008 backup/restore/observability; update BE-003 payout allocation refinement.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — BE-007 PDF fulfilment and transient content lifecycle (Version 1.8)
+- **Task ID:** BE-007
+- **Task description:** Define backend PDF generation, preview/full consistency, transient answer handling, streaming/cache policy and paid retry/recovery.
+- **Status:** DONE — temporary recovery architecture pending Security/owner approval.
+- **Work completed:** Defined canonical composition/versioning, preview token/fingerprint, removal of client jsPDF full-PDF path, entitlement-checked PDF stream, no-store headers, ReportLab renderer proposal, validation/escaping, browser-local draft plus encrypted TTL recovery-store proposal, retry matrix and failure limitations.
+- **Deliverable file paths:** `docs/architecture/backend/BE-007_PDF_FULFILMENT_AND_PRIVACY.md`
+- **Technical decisions and rationale:** PDF generation must be backend-only after verified capture. Entitlement is durable and not consumed by a download. Recommend IndexedDB local draft plus encrypted server-side temporary content with a proposed 24-hour TTL to support retries after tab closure/network loss without permanent answer/PDF storage. Do not rely on Render process memory or local disk for durable recovery.
+- **Tests or verification evidence:** Fulfilment/recovery flows reviewed against VISION paid entitlement and privacy requirements and Squad 2/3/4 responsibilities. Documentation review only; no renderer or temporary store implemented/tested.
+- **Dependencies on other squads:** UI/UX preview boundary, letter editor decision and local draft UX; Payments captured/refund event semantics; Security approval of IndexedDB, token, temporary store, TTL, encryption, cache and log redaction; owner approval of preview and recovery policies.
+- **Risks and unresolved issues:** Content recovery is impossible if browser data is cleared before the first fulfilment payload reaches server; temporary storage is not yet approved/provider-selected; entitlement expiry, partial refund treatment and preview boundary remain OPEN.
+- **Next actions:** BE-008 migration/backup/restore/observability; BE-009 test matrix and phased implementation. No implementation started.
+- **Implementation started?:** NO.
