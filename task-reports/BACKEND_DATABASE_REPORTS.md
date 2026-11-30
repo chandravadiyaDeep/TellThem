@@ -227,3 +227,17 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Implementation started?:** NO.
 - **PR:** https://github.com/chandravadiyaDeep/TellThem/pull/5
 - **Report:** https://github.com/chandravadiyaDeep/TellThem/blob/squad/backend-architecture/task-reports/BACKEND_DATABASE_REPORTS.md
+
+
+### 2026-11-30 — Owner-requested Supabase manual provisioning pack (Version 2.3)
+- **Task ID:** BE-003 setup handoff addendum
+- **Task description:** Prepare manual Supabase project setup instructions, SQL schema, least-privilege backend role, verification queries and first-admin seed.
+- **Status:** DONE — provisioning pack prepared; not executed; pending Security/Orchestra review before production use.
+- **Work completed:** Added a dedicated TellThem project runbook; SQL to create tellthem_app without superuser or BYPASSRLS; 13-table private schema with indexes, constraints, RLS policies and append-only ledger/audit triggers; read-only verification queries; first-admin seed query. The guide specifies a new dedicated project and explicitly forbids reuse of existing app projects.
+- **Deliverable file paths:** docs/setup/SUPABASE_MANUAL_SETUP.md; docs/setup/sql/000_create_backend_role.sql; docs/setup/sql/001_tellthem_schema.sql; docs/setup/sql/002_verify_setup.sql; docs/setup/sql/003_seed_first_admin.sql.
+- **Technical decisions and rationale:** Keep all business tables in non-exposed private schema; no grants to anon/authenticated/service_role; use a dedicated non-superuser PostgreSQL login for FastAPI with RLS policy limited to that trusted server role. Auth is for admin identity only; customer login remains out of scope. Region recommendation is Mumbai ap-south-1.
+- **Tests or verification evidence:** All five files fetched back from GitHub branch and verified non-empty. SQL is documentation/manual provisioning only; no Supabase project was accessed, no SQL executed and no credential generated.
+- **Dependencies on other squads:** Security must review private schema/RLS/custom role/admin identity and policy. Payments must reconcile status/financial schema. Orchestra/owner must approve before production.
+- **Risks and unresolved issues:** Auth admin claim/JWT verification implementation; role password must be generated privately; Supabase plan/backup tradeoff; Render connection networking and TLS must be verified; production use requires Security review and separate approved migration workflow.
+- **Next actions:** Owner creates a new dedicated TellThem Supabase project and follows the runbook; returns non-secret completion checklist and redacted errors. Squad 1 then validates settings and prepares authorized backend connection integration after implementation approval.
+- **Implementation started?:** NO — no database or application changes executed.
