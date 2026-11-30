@@ -102,3 +102,18 @@ Current UI-001..UI-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Backend/Security to approve entitlement and recovery; Orchestra to approve preview boundary.
 - **Next actions:** Backend/Security must validate proposed bypass-removal requirements before implementation.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — UI-003 — Architecture task completion (Version 1.2)
+- **Task ID:** UI-003
+- **Task description:** Produce sitemap and direct/referral customer journeys.
+- **Status:** DONE — UI-owned architecture deliverable completed; cross-squad integration/owner decisions remain explicitly open where noted.
+- **Work completed:** Defined logical sitemap for public customer, payment return, delivery, support/legal, creator and admin surfaces; documented direct and influencer journeys and Mermaid flow. Distinguished public referral slug from server-owned attribution.
+- **Deliverable file paths:** docs/architecture/UI_UX_ARCHITECTURE.md §2 and §3.1.
+- **Technical decisions and rationale:** Defined logical sitemap for public customer, payment return, delivery, support/legal, creator and admin surfaces; documented direct and influencer journeys and Mermaid flow. Distinguished public referral slug from server-owned attribution.
+- **Tests or verification evidence:** Journey consistency checked against VISION customer flow and UI assignment; documentation review only.
+- **Dependencies on other squads:** Referral resolution, preview, order, status, download and recovery API needs are listed in §7.
+- **Security/privacy considerations:** No names/answers in URLs; referral slug is only a resolver input; attribution authority stays backend-side.
+- **Risks and unresolved issues:** Owner/Orchestra to approve production routes/domain and referral consent/storage policy.
+- **Next actions:** Reconcile with Backend referral and order architecture.
+- **Implementation started?:** NO.
