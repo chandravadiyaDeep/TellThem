@@ -95,13 +95,18 @@ Someone who wanted to tell you`;
 }
 
 export default function App() {
-  const [recipient, setRecipient] = useState("partner");
-  const [mood, setMood] = useState("all");
+  const [initialSession] = useState(() => {
+    // Restore only this tab's temporary draft after an accidental refresh.
+    try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null"); }
+    catch { return null; }
+  });
+  const [recipient, setRecipient] = useState(initialSession?.recipient || "partner");
+  const [mood, setMood] = useState(initialSession?.mood || "all");
   const [adultConfirmed, setAdultConfirmed] = useState(false);
-  const [questions, setQuestions] = useState([]);
-  const [answers, setAnswers] = useState({});
-  const [step, setStep] = useState(0);
-  const [stage, setStage] = useState("home");
+  const [questions, setQuestions] = useState(initialSession?.questions || []);
+  const [answers, setAnswers] = useState(initialSession?.answers || {});
+  const [step, setStep] = useState(initialSession?.step || 0);
+  const [stage, setStage] = useState(initialSession?.questions?.length === 7 ? "questions" : "home");
   const [letter, setLetter] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -116,18 +121,20 @@ export default function App() {
     setStage("questions");
     setSaved(false);
     // Session answers are kept in this tab only; no server receives them.
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ recipient, mood, questions:selected, answers:{} }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ recipient, mood, questions:selected, answers:{}, step:0 }));
   }
 
   function updateAnswer(value) {
     const next = { ...answers, [current.id]: value };
     setAnswers(next);
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ recipient, mood, questions, answers:next }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ recipient, mood, questions, answers:next, step }));
   }
 
   function nextStep() {
-    if (step < 6) setStep(step + 1);
-    else {
+    if (step < 6) {
+      setStep(step + 1);
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ recipient, mood, questions, answers, step:step + 1 }));
+    } else {
       const answerRows = questions.map(q => ({ question:q.text, answer:answers[q.id] || "" }));
       setLetter(makeLetter(recipient, answerRows, mood));
       setStage("preview");
