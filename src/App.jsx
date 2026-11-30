@@ -285,6 +285,23 @@ export default function App() {
         <div className="step-dots">{questions.map((q,i)=><button key={q.id} aria-label={`Go to question ${i+1}`} className={i===step?"active":(answers[q.id]?"answered":"")} onClick={()=>setStep(i)}/>)}</div>
       </main>}
 
+      {stage === "privacy" && <main className="preview-stage info-page">
+        <button className="text-btn" onClick={()=>setStage("home")}>← Back to TellThem</button>
+        <span className="eyebrow">YOUR PRIVACY</span><h1>Private by design.</h1>
+        <p>TellThem does not require an account and does not use an application database. Your answers are processed in this browser.</p>
+        <h2>What stays in this browser?</h2><p>Your selected questions and answers are held in page memory and sessionStorage for the current tab. A small list of recent question-set identifiers is kept in localStorage to reduce repeated combinations. The answer text is not stored in that history.</p>
+        <h2>What happens when you share?</h2><p>Nothing is sent until you choose to download or share. If you use the device share sheet, the browser and the destination app handle the file according to their own policies.</p>
+        <h2>Important limitations</h2><p>Other people with access to your device or browser session may be able to see information on that device. Browser extensions and operating-system features may also process information. Avoid entering sensitive personal information.</p>
+        <button className="secondary-btn" onClick={resetAll}>Clear this session</button>
+      </main>}
+
+      {stage === "about" && <main className="preview-stage info-page">
+        <button className="text-btn" onClick={()=>setStage("home")}>← Back to TellThem</button>
+        <span className="eyebrow">ABOUT THE PROJECT</span><h1>For the things that are easier to write.</h1>
+        <p>TellThem is a simple space to reflect, answer thoughtful questions, and turn your own words into a letter you can review and share.</p>
+        <p>There are no accounts, no relationship scores, and no promises about how another person will respond. You stay in control of what you write and whether you share it.</p>
+      </main>}
+
       {stage === "preview" && <main className="preview-stage">
         <div className="preview-head"><span className="eyebrow">YOUR WORDS, YOUR WAY</span><h1>A letter from the heart.</h1><p>Read it, make it yours, and share it when you're ready.</p></div>
         <div className="letter-sheet">
@@ -304,7 +321,7 @@ export default function App() {
       <footer className="footer">
         <div className="footer-brand">TellThem<span>✳</span></div>
         <p>For the things that are easier to write.</p>
-        <div className="footer-links"><a href="#privacy" onClick={e=>{e.preventDefault();alert("Your answers are processed in this browser session. No account or application database is used. Your browser, device, or sharing destination may still handle data according to their own settings.");}}>Privacy</a><a href="mailto:hello@tellthem.app">Contact</a></div>
+        <div className="footer-links"><a href="#privacy" onClick={e=>{e.preventDefault();setStage("privacy");}}>Privacy</a><a href="#about" onClick={e=>{e.preventDefault();setStage("about");}}>About</a></div>
         <small>© {new Date().getFullYear()} TellThem. Made with care.</small>
       </footer>
     </div>
