@@ -81,3 +81,31 @@ Design and later implement TellThem's authoritative business engine and persiste
 
 ## Handoff status
 **Required:** submit `task-reports/BACKEND_DATABASE_REPORTS.md` with task IDs, status, evidence, blockers, decisions requested and next actions. Do not mark architecture approved or implementation started.
+
+
+# Execution Plan Addendum — Owner-controlled start
+Planning version 1.1 · 2026-11-30  
+State: ASSIGNED / READY — awaiting owner start instruction. Architecture handoff only; no code or migrations.
+
+## Ordered work
+1. BE-001: Audit repository tree, frontend entry points, React/Vite architecture, question bank, seven-question selection, recipient interpolation, browser storage, themes, client-side jsPDF, workflows, analytics and tests. Compare with VISION and create keep/modify/remove/replace matrix. Explicitly document the client-side full-PDF bypass.
+2. BE-002: Propose FastAPI component boundaries and deployment topology. Render/Supabase remain proposed until confirmed.
+3. BE-003: Produce ERD, data dictionary and schema proposal for affiliates, referral attributions, orders, payments, commissions, payouts, webhook events and admin audit logs. Follow VISION: INR, integer paise, UTC timestamps, UUID identifiers, unique provider/event IDs, one commission per eligible order and compensating financial history. Do not persist answer text/PDF content by default.
+4. BE-004: Define /api/v1 endpoints with method, authentication, request/response, validation, errors and idempotency.
+5. BE-005: Define canonical order/payment/fulfilment/commission states, transaction boundaries, concurrency and duplicate-event behaviour.
+6. BE-006: Define last eligible click, 30-day, same-browser/device attribution and signed token contract with Security.
+7. BE-007: Define preview/full letter consistency, transient PDF generation, streaming, cache controls and paid retry/recovery.
+8. BE-008: Define environments, secret references, backup/restore, monitoring and operational data lifecycle.
+9. BE-009: Produce tests, dependency map and phased implementation plan.
+
+## Required deliverables
+Current-state audit; component/deployment diagrams; ERD/data dictionary; proposed schema (no migration execution); API contract/error catalogue; referral algorithm and edge cases; order/payment/entitlement/commission state model; PDF and sensitive-content lifecycle; RLS/access matrix; test/recovery plan; risks and owner decisions.
+
+## Dependencies
+BE-001 precedes target-state recommendations. BE-002/003 can run in parallel after audit. BE-004/005 require Payments and UI/UX. BE-006 requires Security. BE-007 requires payment entitlement semantics and Security privacy review. BE-008/009 complete the handoff. Do not invent admin authentication, consent or payout policies; label OPEN/PROPOSED.
+
+## Reporting
+Update task-reports/BACKEND_DATABASE_REPORTS.md after each task or blocker. Final handoff lists every BE-001..BE-009 with evidence and repository paths. Chat-only descriptions are not completion evidence.
+
+## Stop conditions
+Escalate vision conflicts, incompatible cross-squad contracts, privacy constraints that cannot be met and owner decisions. Continue safe independent tasks. Do not implement until Orchestra reconciles all four handoffs and owner authorizes Stage 3.
