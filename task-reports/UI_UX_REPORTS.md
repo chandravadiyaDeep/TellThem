@@ -2,22 +2,22 @@
 
 **Squad:** UI/UX  
 **Report owner:** Squad 2  
-**Status:** AWAITING FIRST HANDOFF  
+**Status:** HANDOFF READY — UI-001 through UI-009 architecture deliverables completed; cross-squad/owner decisions pending  
 **Rule:** Append dated updates. Preserve earlier entries. Never mark DONE without evidence.
 
 ## Current task status
 
 | Task ID | Assigned work | Status | Evidence | Blocker / next action |
 |---|---|---|---|---|
-| UI-001 | Current UI and frontend audit | NOT STARTED | — | Inspect current screens and question engine |
-| UI-002 | Paid journey migration and client PDF bypass map | NOT STARTED | — | Coordinate Backend/Security |
-| UI-003 | Sitemap and customer journeys | NOT STARTED | — | Include direct/referral journeys |
-| UI-004 | Seven-question state/validation matrix | NOT STARTED | — | Preserve exactly seven questions |
-| UI-005 | Partial preview/paywall boundary | NOT STARTED | — | Preview boundary needs owner decision |
-| UI-006 | Checkout/payment state UX | NOT STARTED | — | Await Payments state contract |
-| UI-007 | Paid download/recovery journey | NOT STARTED | — | Await Backend entitlement contract |
-| UI-008 | Creator/admin pilot experience | NOT STARTED | — | Keep minimum V1 scope |
-| UI-009 | Wireframes, accessibility, analytics and tests | NOT STARTED | — | Exclude sensitive content from analytics |
+| UI-001 | Current UI and frontend audit | DONE | docs/architecture/UI_UX_ARCHITECTURE.md §1 | Cross-squad review of audit findings |
+| UI-002 | Paid journey migration and client PDF bypass map | DONE | §1.2–1.4, §3.6, §5–6 | Backend/Security validate removal and entitlement boundary |
+| UI-003 | Sitemap and customer journeys | DONE | §2–3 | Reconcile referral/API contracts |
+| UI-004 | Seven-question state/validation matrix | DONE | §4 | Owner confirms skip/validation limits; Backend schema |
+| UI-005 | Partial preview/paywall boundary | DONE (proposal) | §3.6, §14 UI-D01 | Exact preview boundary requires owner approval |
+| UI-006 | Checkout/payment state UX | DONE (UI proposal) | §5 | Payments/Backend canonical state contract pending |
+| UI-007 | Paid download/recovery journey | DONE (UI proposal) | §6 | Backend/Security recovery capability decision pending |
+| UI-008 | Creator/admin pilot experience | DONE | §8 | Orchestra approves pilot portal scope; Backend/Security APIs/RBAC |
+| UI-009 | Wireframes, accessibility, analytics and tests | DONE | §3.7, §9–12 | Security/Owner review analytics and legal/support content |
 
 ## Required first handoff
 - Current UI audit and reuse/removal map.
@@ -207,3 +207,68 @@ Current UI-001..UI-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Security approves analytics/storage/cache; owner approves support/legal copy and visual/preview decisions; Backend/PDF renderer validates accessible PDF output.
 - **Next actions:** Orchestra reconcile handoff; implementation only after explicit owner authorization.
 - **Implementation started?:** NO.
+
+
+# 2026-11-30 — Consolidated Squad 2 handoff (Version 1.3)
+
+**Overall status:** READY FOR ORCHESTRA REVIEW. UI-001 through UI-009 architecture documentation is complete. “DONE” means the UI-owned architecture deliverable exists and has been documented; it does not mean cross-squad contracts or owner decisions have been approved.
+
+## Consolidated deliverables
+- `docs/architecture/UI_UX_ARCHITECTURE.md` — complete repository audit, migration map, direct/referral journeys, screen inventory/wireframes, question state/validation matrix, preview/paywall boundary, payment state UX, paid PDF recovery, creator/admin pilot scope, API needs, responsive/accessibility design, privacy-safe analytics, error states, test plan, risk register and decision queue.
+- This report — individual task completion entries UI-001 through UI-009, appended sequentially after each task was completed.
+
+## Final task status
+| Task | Status | Outstanding dependency |
+|---|---|---|
+| UI-001 | DONE | Cross-squad review of current-state findings |
+| UI-002 | DONE | Backend/Security review of bypass removal and entitlement |
+| UI-003 | DONE | Backend referral and route/API reconciliation |
+| UI-004 | DONE | Owner validation decisions; Backend schema |
+| UI-005 | DONE — proposal | Owner locks exact preview boundary |
+| UI-006 | DONE — UI contract proposal | Payments/Backend publish canonical contract |
+| UI-007 | DONE — UI recovery proposal | Backend/Security/Owner choose accountless recovery |
+| UI-008 | DONE | Orchestra confirms pilot portal scope; Backend/Security authorization |
+| UI-009 | DONE | Security/Owner review analytics, privacy and legal copy |
+
+## Technical decisions and rationale
+1. Retain React 19 + Vite + GitHub Pages as the current VISION baseline.
+2. Retain warm editorial stationery design and current question experience assets where they do not conflict with paid fulfilment.
+3. Remove the pre-payment full-PDF generation/download/share path; browser cannot authorize paid content.
+4. Recommend introduction plus first two actual Q&A pairs as partial preview, explicitly subject to owner approval.
+5. Payment success must be driven only by backend-confirmed status and entitlement.
+6. Paid PDF generation/delivery and retry are backend-authorized.
+7. Keep creator pilot admin-managed; self-service creator dashboard is optional, not a V1 dependency.
+8. Analytics must be metadata-only and exclude names, answers, letter/PDF content, recovery capabilities and payment secrets.
+
+## Tests and verification
+- Source inspection performed against latest main at task start; files and observed findings are documented in architecture §1.
+- Architecture cross-reference review performed against VISION and squad assignment.
+- UI acceptance matrix UI-T01–UI-T38 is specified in architecture §12.
+- No application tests/build were run because the assignment prohibited implementation and no source code was changed.
+- No payment, PDF entitlement, privacy or security runtime sign-off is claimed.
+
+## Remaining blockers / owner decisions
+- UI-D01 exact preview boundary.
+- UI-D02 optional skip behavior.
+- UI-D03 recipient labels.
+- UI-D04 recipient name maximum.
+- UI-D05 answer length and Unicode counting.
+- UI-D06 accountless post-tab-close recovery capability.
+- UI-D07 creator dashboard scope.
+- UI-D08 server PDF renderer parity with existing themes.
+- UI-D09 production domain, support contact and approved policy copy.
+- UI-D10 question wording rights/provenance.
+- UI-D11 analytics allowlist/consent.
+- UI-D12 admin role names and displayed fields.
+- Cross-squad API/payment/security contracts listed in architecture §7 and §13.
+
+## Next actions and owners
+- Orchestra: review this handoff and reconcile shared contracts.
+- Owner: decide open product, commercial, privacy, legal and recovery decisions.
+- Backend: publish preview, order, status, entitlement, PDF delivery/recovery and creator/admin schemas.
+- Payments: publish provider checkout, canonical states, verification, cancel/retry/refund semantics.
+- Security: approve storage, recovery capability, analytics, cache, CORS, creator/admin authorization and leakage controls.
+- Squad 2: revise this specification only in response to Orchestra/owner review; do not implement until explicit authorization.
+
+**Implementation started?: NO.** No production application code, database, production configuration or live payment setting was modified.
+**Squad readiness:** READY FOR ORCHESTRA REVIEW; NOT READY FOR IMPLEMENTATION AUTHORIZATION.
