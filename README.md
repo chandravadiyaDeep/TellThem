@@ -42,3 +42,19 @@ This is a static frontend. Deploy the repository to Vercel, Netlify, or GitHub P
 
 ## Important MVP limitation
 The generated letter is a structured editable draft assembled from the visitor's answers, not an AI-written relationship assessment or a guarantee of any recipient's reaction. The visitor should review and edit it before sharing.
+
+
+## Visitor counter (GitHub Pages)
+The footer uses GoatCounter, a privacy-friendly hosted analytics service. It counts a visit when someone first opens the site in a session; a visitor who opens the page and leaves immediately is still counted. Repeat page loads within the same session are not counted as new visits by default. The displayed total is the site's overall total, not a per-browser local number.
+
+To activate it:
+1. Create a free site at [GoatCounter](https://www.goatcounter.com/) and verify the TellThem site domain.
+2. In the GoatCounter site settings, enable **Allow adding visitor counts on your website**.
+3. In this GitHub repository, open **Settings → Secrets and variables → Actions → Variables → New repository variable**.
+4. Set the variable name to `VITE_GOATCOUNTER_URL` and its value to `https://YOUR-CODE.goatcounter.com/count` (replace YOUR-CODE with the exact site code GoatCounter gives you).
+5. Run the **Deploy to GitHub Pages** workflow once, or push a new commit.
+
+The counter starts at zero for a newly created GoatCounter site. GoatCounter may cache the public displayed total for up to four hours. If the variable is not configured, the footer safely displays 0 until analytics is connected; no fake/local-only count is presented as a global total.
+
+## GitHub Pages deployment
+The repository includes a GitHub Actions deployment workflow. In **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**. The Vite base path is configured for this repository's project site URL (`/TellThem/`).
