@@ -140,3 +140,17 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Partial refund commission formula; post-payout recovery accounting; event receipt/acknowledgement model; provider order idempotency support; payout item release history; dispute entitlement treatment.
 - **Next actions:** Refine BE-003 payout_items allocation-state constraint; BE-006 referral algorithm; BE-007 transient PDF/recovery.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — BE-006 referral attribution (Version 1.7)
+- **Task ID:** BE-006
+- **Task description:** Define last-eligible-click attribution, 30-day same-browser/device behaviour, token signing, inactive creator, self-referral and privacy cases.
+- **Status:** DONE — token/cookie and eligibility timing require Security/owner review.
+- **Work completed:** Specified referral resolution, signed random browser token, HttpOnly cookie proposal, server-side hashing, last-click transaction algorithm, immutable order snapshot, expiry semantics, edge-case matrix, privacy/retention and anti-fraud limitations.
+- **Deliverable file paths:** `docs/architecture/backend/BE-006_REFERRAL_ATTRIBUTION.md`
+- **Technical decisions and rationale:** Use a 256-bit random browser nonce inside a versioned HMAC-signed token; persist only a hash. Record each eligible click and serialize concurrent last-click updates with advisory lock + partial unique index. Do not use invasive fingerprinting. Prefer same-site custom frontend/API domain for reliable first-party cookie handling.
+- **Tests or verification evidence:** Reviewed against VISION locked attribution rules and Squad 4 threat-model assignment. Algorithm and edge cases reviewed as documentation; no cookie or live referral endpoint implemented.
+- **Dependencies on other squads:** Security must approve token/cookie, CORS/CSRF, consent, rotation and self-referral controls; UI/UX must preserve referral slug and handle unavailable storage; Payments must consume immutable order attribution; Orchestra/owner must decide inactive-after-click treatment and domain.
+- **Risks and unresolved issues:** Existing GitHub Pages and proposed Render default origins are cross-site; third-party cookies may be blocked. Cookie consent and retention are open. Self-referral cannot be perfectly detected without disproportionate data collection. Affiliate suspension timing is unresolved.
+- **Next actions:** BE-007 PDF transient processing/recovery; BE-008 backup/restore/observability; update BE-003 payout allocation refinement.
+- **Implementation started?:** NO.
