@@ -11,11 +11,14 @@
 |---|---|---|---|---|
 | SEC-001 | System/data-flow/trust-boundary diagrams | DONE | security/SECURITY_ARCHITECTURE.md §1 | Documented; implementation verification remains outstanding. |
 | SEC-002 | Threat model | DONE | security/SECURITY_ARCHITECTURE.md §2 | Documented; implementation verification remains outstanding. |
-| SEC-003 | Data classification | NOT STARTED | security/SECURITY_ARCHITECTURE.md §3 | Awaiting sequential execution. |
+| SEC-003 | Data classification | DONE | security/SECURITY_ARCHITECTURE.md §3 | Documented; implementation verification remains outstanding. |
 | SEC-004 | Transient content/privacy controls | NOT STARTED | security/SECURITY_ARCHITECTURE.md §4 | Awaiting sequential execution. |
 | SEC-005 | Auth, authorization and RLS | NOT STARTED | security/SECURITY_ARCHITECTURE.md §5 | Awaiting sequential execution. |
 | SEC-006 | API/browser/deployment security | NOT STARTED | security/SECURITY_ARCHITECTURE.md §6 | Awaiting sequential execution. |
 | SEC-007 | Payment/webhook threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
+| SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
+| SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
+| SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. | execution. |
 | SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
 | SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
 | SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. | | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
@@ -104,4 +107,19 @@ Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's 
 - **Dependencies on other squads:** All squads; detailed scenarios depend on Backend/Payments contracts.
 - **Risks and unresolved issues:** Likelihood and residual ratings are qualitative until implementation and pilot telemetry.
 - **Next actions:** Orchestra accept risk taxonomy; squads map controls to actual endpoints and records.
+- **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — SEC-003 completed (architecture documentation)
+
+- **Task ID:** SEC-003
+- **Task description:** Data classification and retention
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Classified customer answers, recipient name, letter/PDF bytes, referral tokens, payment metadata, commission, payout, admin audit, logs and analytics; defined purpose, readers and proposed retention.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-003 section mapping in the task traceability table).
+- **Technical decisions and rationale:** No permanent romantic content in business DB by default; retain only minimal financial and attribution metadata; proposed retention periods remain unapproved.
+- **Tests / verification evidence:** Consistency review against VISION §§7 and 7.4; no database inspection possible because schema is not present.
+- **Dependencies on other squads:** Backend schema; Payments financial records; UI analytics/browser storage; owner/legal retention decisions.
+- **Risks and unresolved issues:** Exact statutory/accounting/security retention periods require qualified review.
+- **Next actions:** Backend keep content out of schema; owner approves retention schedule after legal/accounting review.
 - **Security sign-off issued?:** NO.
