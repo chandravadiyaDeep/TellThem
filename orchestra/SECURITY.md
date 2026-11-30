@@ -86,3 +86,32 @@ Independently protect customers, romantic letter content, creators, payment tran
 
 ## Handoff status
 **Required:** submit `task-reports/SECURITY_REPORTS.md` with task IDs, status, evidence, blockers, decisions requested and next actions. No implementation or security sign-off during architecture lock.
+
+
+# Execution Plan Addendum — Owner-controlled start
+Planning version 1.1 · 2026-11-30  
+State: ASSIGNED / READY — awaiting owner start instruction. Independent architecture/security review only; no production sign-off.
+
+## Ordered work
+1. SEC-001: Review VISION.md, README and repository architecture. Draw system context, data-flow and trust-boundary diagrams for visitor/browser/frontend/FastAPI/Supabase/Razorpay/webhook/PDF/creator/admin. Include the existing client-side jsPDF bypass risk.
+2. SEC-002: Threat-model customer answers, recipient name, referral links/tokens, order/payment identifiers, creator balances, admin actions, webhooks, PDF delivery and secrets.
+3. SEC-003: Classify data and define purpose, sensitivity, permitted readers, storage, retention and deletion.
+4. SEC-004: Specify transient answer/PDF processing, memory/temp-file controls, redacted logs, analytics minimization, cache headers and disposal.
+5. SEC-005: Define customer/creator/admin/service access matrix, authentication, least privilege, RLS and negative authorization cases.
+6. SEC-006: Define validation, rate limiting, abuse controls, CORS, CSRF applicability, headers, dependency scanning, secret handling and deployment controls.
+7. SEC-007: Model forged checkout success, amount tampering, signature bypass, fake/replayed/out-of-order webhooks and refund manipulation.
+8. SEC-008: Model referral forgery, click injection, overwrite, expiry, inactive creator, self-referral, token theft and browser-storage limits.
+9. SEC-009: Model unpaid PDF access, guessed IDs, cross-customer access, replay, cache leakage, path traversal and temporary-file exposure.
+10. SEC-010: Define severity/triage, security test matrix, remediation evidence and release gates.
+
+## Required deliverables
+System/data-flow/trust-boundary diagrams; threat register with attacker/asset/scenario/impact/likelihood/mitigation/residual risk; data classification/retention map; authorization matrix; payment and referral abuse matrices; PDF delivery controls; logging/analytics/secrets/infrastructure requirements; security tests; release gates; owner decisions.
+
+## Dependencies
+SEC-001 precedes detailed threat analysis. SEC-002/003 can run in parallel. SEC-004/005 need Backend data/access proposals. SEC-007 needs Payments state/webhook design. SEC-008 needs Backend attribution proposal. SEC-009 needs Backend PDF/entitlement and UI flow. SEC-010 consolidates. Security must challenge unsafe assumptions independently.
+
+## Reporting
+Update task-reports/SECURITY_REPORTS.md after each task or finding. Final handoff lists SEC-001..SEC-010, diagrams, tests and unresolved critical/high findings. No release sign-off before implemented controls are verified.
+
+## Stop conditions
+Escalate permanent storage of letter content by default, frontend payment authority, cross-creator data access, secret leakage and unpaid PDF access. No implementation or production sign-off until Orchestra reconciles handoffs and owner authorizes the next phase.
