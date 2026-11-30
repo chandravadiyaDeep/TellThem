@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { jsPDF } from "jspdf";
-import bank from "../public/questions.json";
+import bank from "./data/questions.json";
 
 const STORAGE_KEY = "tellthem-session-v1";
 const HISTORY_KEY = "tellthem-recent-combinations-v1";
