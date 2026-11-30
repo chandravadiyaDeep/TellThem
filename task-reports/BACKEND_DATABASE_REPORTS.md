@@ -182,3 +182,17 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Supabase backup/PITR depends on selected plan; RPO/RTO unknown; exact deployment workflow filename unverified; no monitoring/alert provider confirmed; no production credentials or infrastructure inspected.
 - **Next actions:** BE-009 testing matrix, dependency plan and phased implementation roadmap. No implementation started.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — BE-009 test matrix and implementation roadmap (Version 2.0)
+- **Task ID:** BE-009
+- **Task description:** Produce backend test matrix, dependencies, phased implementation plan and acceptance criteria.
+- **Status:** DONE — architecture test plan ready for Orchestra review.
+- **Work completed:** Defined unit, database/constraint, API, end-to-end, security/privacy, concurrency, replay, refund, PDF recovery, backup/restore and reconciliation tests. Mapped dependencies and future implementation tasks BE-010 through BE-014 to Orchestra stages.
+- **Deliverable file paths:** `docs/architecture/backend/BE-009_TEST_PLAN_AND_IMPLEMENTATION_ROADMAP.md`
+- **Technical decisions and rationale:** Require negative-path and concurrency tests alongside happy paths. Use synthetic fixtures. Treat architecture completion, implementation completion and production/pilot as separate gates. Do not run live payments or deployment during architecture lock.
+- **Tests or verification evidence:** Test matrix cross-checked against VISION sections 5, 12, 13, 14 and 15 and Squad 1/2/3/4 acceptance requirements. Documentation consistency review only; no executable test suite run because implementation is not authorized.
+- **Dependencies on other squads:** UI/UX preview/editor/recovery contracts; Payments canonical payment/refund events and sandbox fixtures; Security threat tests/RLS/auth/temporary data review; Orchestra/owner policy and release gates.
+- **Risks and unresolved issues:** Preview/editor decision, cookie/domain, transient store, partial refund/recovery, payout policy, admin identity, RPO/RTO, backup/monitoring provider remain OPEN.
+- **Next actions:** Consolidate index and final handoff; verify all deliverables/report; open PR for Orchestra review. No implementation started.
+- **Implementation started?:** NO.
