@@ -95,3 +95,32 @@ Design a secure, auditable payment lifecycle for the ₹10 TellThem PDF unlock a
 
 ## Handoff status
 **Required:** submit `task-reports/PAYMENTS_REPORTS.md` with task IDs, status, evidence, blockers, decisions requested and next actions. No live payment or implementation during architecture lock.
+
+
+# Execution Plan Addendum — Owner-controlled start
+Planning version 1.1 · 2026-11-30  
+State: ASSIGNED / READY — awaiting owner start instruction. Architecture and merchant-readiness assessment only; no live payment.
+
+## Ordered work
+1. PAY-001: Verify Razorpay merchant account/onboarding/KYC, product acceptance, sandbox/live readiness, supported payment methods, actual fees, settlement deductions and refund/chargeback terms. Separate verified facts from assumptions; never put secrets in docs.
+2. PAY-002: Define fixed server-side order creation at ₹1,000 paise / INR; browser cannot set authoritative amount/currency.
+3. PAY-003: Define canonical internal states and exact mapping to provider statuses; distinguish authorized from captured/paid.
+4. PAY-004: Define checkout handoff and pending/failure/cancel/status-refresh contract with UI/UX and Backend.
+5. PAY-005: Define checkout signature verification and trusted provider status confirmation.
+6. PAY-006: Define raw-body webhook signature verification, event allowlist, deduplication, idempotency, retry and out-of-order handling.
+7. PAY-007: Define 35% gross commission = ₹350 paise per eligible ₹10 order, integer paise/rounding, one commission per order and ledger lifecycle.
+8. PAY-008: Define full/partial refund, dispute/chargeback and post-payout adjustment; identify owner/legal decisions.
+9. PAY-009: Define internal-to-provider order/payment/refund/settlement reconciliation and creator payout evidence. Seven-day hold, ₹100 minimum and monthly payout remain PROPOSED.
+10. PAY-010: Produce sandbox test matrix and implementation sequence; no live transactions.
+
+## Required deliverables
+Merchant readiness and fee evidence; payment sequence; canonical state machine/provider mapping; order creation/checkout/signature/status contract; webhook security/idempotency/replay specification; Backend/UI interface contract; commission examples and ledger lifecycle; refund/chargeback rules; reconciliation/payout runbook proposal; sandbox tests; risks and owner decisions.
+
+## Dependencies
+PAY-001 independent. PAY-002/003 align with Backend. PAY-004 aligns with UI/UX. PAY-005/006 require Security. PAY-007/008 align with Backend and owner policy. PAY-009 requires merchant settlement evidence and payout policy. PAY-010 consolidates.
+
+## Reporting
+Update task-reports/PAYMENTS_REPORTS.md after each task or blocker. Attach provider evidence and sandbox results without credentials. Final handoff addresses PAY-001..PAY-010 and labels unverified account facts honestly.
+
+## Stop conditions
+No live charge, refund, payout or production secret change. Escalate unknown merchant terms, legal/tax, refund and payout policies. No implementation until Orchestra reconciles handoffs and owner authorizes Stage 3.
