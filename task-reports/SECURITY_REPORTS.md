@@ -14,8 +14,11 @@
 | SEC-003 | Data classification | DONE | security/SECURITY_ARCHITECTURE.md §3 | Documented; implementation verification remains outstanding. |
 | SEC-004 | Transient content/privacy controls | DONE | security/SECURITY_ARCHITECTURE.md §4 | Documented; implementation verification remains outstanding. |
 | SEC-005 | Auth, authorization and RLS | DONE | security/SECURITY_ARCHITECTURE.md §5 | Documented; implementation verification remains outstanding. |
-| SEC-006 | API/browser/deployment security | NOT STARTED | security/SECURITY_ARCHITECTURE.md §6 | Awaiting sequential execution. |
+| SEC-006 | API/browser/deployment security | DONE | security/SECURITY_ARCHITECTURE.md §6 | Documented; implementation verification remains outstanding. |
 | SEC-007 | Payment/webhook threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
+| SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
+| SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
+| SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. | STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
 | SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
 | SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
 | SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |URITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
@@ -158,4 +161,19 @@ Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's 
 - **Dependencies on other squads:** Backend schema and identity model; owner selects admin IdP and anonymous recovery; Payments defines privileged event writers.
 - **Risks and unresolved issues:** No-account recovery and least-privilege backend DB role need cross-squad design.
 - **Next actions:** Backend supply schema/grants and endpoint scopes; Orchestra decide recovery/IdP; Security review policies later.
+- **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — SEC-006 completed (architecture documentation)
+
+- **Task ID:** SEC-006
+- **Task description:** API, browser, infrastructure and secret baseline
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Specified strict validation, request/body limits, endpoint rate limits, CORS, CSRF applicability, browser security, headers, secret isolation/rotation, dependency scanning and deployment controls.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-006 section mapping in the task traceability table).
+- **Technical decisions and rationale:** No VITE_* private secrets; exact-origin CORS; state-changing cookie endpoints require CSRF protections; use environment separation and dependency lock/scanning.
+- **Tests / verification evidence:** Reviewed current package manifest and Vite config; no dynamic config/security-header test or dependency scan executed.
+- **Dependencies on other squads:** Backend deployment and endpoint inventory; UI domain; Orchestra domain/hosting decision.
+- **Risks and unresolved issues:** GitHub Pages-to-Render cross-site cookies may be blocked; CSP allowlist depends on payment and external assets.
+- **Next actions:** Orchestra confirm domains; Backend implement baseline after authorization; UI inventory third-party scripts.
 - **Security sign-off issued?:** NO.
