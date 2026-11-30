@@ -322,3 +322,39 @@ Confirm production domain/support contact; Render/Supabase readiness; Razorpay m
 
 ## Orchestra completion boundary
 Orchestra's current assignment is planning and documentation only. Once all ten documents are updated, this stage is complete and the owner can issue the common squad start prompt. Squad execution and implementation are separate gates. Orchestra will not claim either has started or completed without reports and evidence.
+
+
+## 15.2 FOUR SQUAD HANDOFF INTAKE — 2026-11-30
+
+The owner confirmed that all four squads have started. Orchestra has verified receipt of four open architecture pull requests:
+
+| Squad | PR | Branch | Review state |
+|---|---|---|---|
+| Backend + Database | [#5](https://github.com/chandravadiyaDeep/TellThem/pull/5) | `squad/backend-architecture` | Received; Orchestra review in progress |
+| UI/UX | [#4](https://github.com/chandravadiyaDeep/TellThem/pull/4) | `squad/uiux-architecture` | Received; Orchestra review in progress |
+| Payments | [#2](https://github.com/chandravadiyaDeep/TellThem/pull/2) | `squad/payments-architecture` | Received; Orchestra review in progress |
+| Security | [#3](https://github.com/chandravadiyaDeep/TellThem/pull/3) | `squad/security-architecture` | Received; Orchestra review in progress |
+
+All submissions target `main`; all are open and unmerged. Changed-file inspection confirms architecture documentation and squad-report changes only. No application implementation or production action is authorized by this intake.
+
+### Initial integration checkpoints
+1. Preserve the locked INR 1,000 paise price and 350 paise gross commission; document TellThem remainder as 650 paise before costs.
+2. Make Backend's `/api/v1` route set canonical; normalize shortened route references in Payments diagrams/specification.
+3. Publish one canonical state vocabulary and provider mapping across order, payment attempt, entitlement, commission, refund, dispute, payout and webhook aggregates.
+4. Adopt provider-confirmed captured payment as the only fulfilment trigger; checkout callbacks remain advisory and webhook/callback paths converge idempotently.
+5. Remove browser-side full PDF generation/download/share from paid V1; server-side entitlement checks and no-store delivery are mandatory.
+6. Resolve anonymous order capability transport with Security. Default GitHub Pages and Render origins create a cross-site cookie constraint; custom same-site domain or explicitly approved alternative is required.
+7. Resolve content recovery without violating no-permanent-content-storage: IndexedDB and any encrypted temporary server store/TTL require Security and owner approval.
+8. Keep exact preview boundary and editing behaviour OPEN until owner approval; first two Q&A pairs is a proposal only.
+9. Keep Razorpay merchant readiness BLOCKED until owner supplies account/KYC/product approval and actual commercial/settlement evidence.
+10. Treat all squad DONE labels as architecture deliverables only. They are not proof of implementation, executed tests, production readiness or Security sign-off.
+
+### Orchestra review sequence
+- Validate each task register against actual deliverables and report evidence.
+- Reconcile canonical API paths, request/response schemas, IDs, state transitions, webhook event mapping, idempotency boundaries and transaction ownership.
+- Reconcile schema/RLS/grants, admin/creator auth, anonymous capability, referral cookie, transient content and PDF delivery controls.
+- Return targeted change requests to squads where contracts conflict or lack implementable detail.
+- Publish integrated architecture and an explicit owner decision register.
+- Do not merge the architecture submissions or authorize implementation/live payments/deployment until the required review and owner approval gates are satisfied.
+
+Programme status: squad handoffs RECEIVED; Orchestra reconciliation IN PROGRESS; implementation NOT AUTHORIZED.
