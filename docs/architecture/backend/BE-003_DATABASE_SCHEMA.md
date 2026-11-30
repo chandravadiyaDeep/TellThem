@@ -306,11 +306,12 @@ Purpose: immutable mapping of whole commissions included in one payout.
 |---|---|
 | id | UUID, PK |
 | payout_id | UUID, FK payouts.id |
-| commission_id | UUID, UNIQUE FK commissions.id |
+| commission_id | UUID, FK commissions.id |
 | amount_paise | INTEGER |
+| allocation_state | TEXT | reserved, settled, released |
 | created_at | TIMESTAMPTZ |
 
-V1 proposal: a commission is paid in one batch only; partial commission allocation is deferred unless approved. Unique commission ID prevents double settlement. Failed payout handling must release/reconcile the allocation transactionally without deleting its audit history.
+V1 proposal: a commission is paid in one batch only; partial commission allocation is deferred unless approved. Keep allocation rows as history with allocation_state reserved, settled or released. Add a partial unique index on commission_id WHERE allocation_state IN ('reserved','settled') so a commission has at most one active allocation while a failed/released allocation can be retried in a new batch. Failed payout handling releases/reconciles the allocation transactionally without deleting its audit history.
 
 ### 3.10 webhook_events
 
@@ -422,7 +423,7 @@ Additional database enforcement:
 | commission_ledger_entries | commission_id + created_at; affiliate_id + created_at; UNIQUE idempotency_key |
 | refunds | UNIQUE provider_refund_id; payment_id + created_at |
 | payouts | UNIQUE payout_reference; affiliate_id + status + period_start |
-| payout_items | UNIQUE commission_id; payout_id |
+| payout_items | payout_id; partial unique active allocation on commission_id WHERE allocation_state IN ('reserved','settled') |
 | webhook_events | UNIQUE provider/event ID; processing_status + received_at; payment_id |
 | admin_audit_logs | actor_id + created_at; entity_type + entity_id + created_at |
 
@@ -495,3 +496,13 @@ No migration files were created or executed during this architecture task.
 - Customer answer text and PDF bytes are excluded from persistent business tables.
 - RLS and least-privilege requirements are explicit and delegated for Security approval.
 - Migration strategy is documented without creating or applying migrations.
+
+
+### BE-005 refinement — payout allocation retry history
+
+The initial draft's unconditional UNIQUE(commission_id) on payout_items would prevent a released commission from being allocated to a later retry batch. The approved proposal for Orchestra review is instead:
+- Keep each allocation attempt as a history row.
+- allocation_state is reserved, settled or released.
+- Enforce one active allocation with a partial unique index on commission_id WHERE allocation_state IN ('reserved','settled').
+- A failed transfer transitions its allocation to released only after reconciliation; a new batch may then create a new allocation row.
+- Settled allocations remain immutable and cannot be reallocated.
