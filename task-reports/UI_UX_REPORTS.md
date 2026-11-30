@@ -177,3 +177,18 @@ Current UI-001..UI-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Backend/Security/Owner must choose recovery capability and approve expiry, storage, rotation, replay controls and cross-origin design.
 - **Next actions:** Backend + Security design and test recovery mechanism before UI integration.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — UI-008 — Architecture task completion (Version 1.2)
+- **Task ID:** UI-008
+- **Task description:** Define minimum creator/admin experience for 10-person pilot.
+- **Status:** DONE — UI-owned architecture deliverable completed; cross-squad integration/owner decisions remain explicitly open where noted.
+- **Work completed:** Specified admin-managed creator pilot, public creator information/terms, optional self-service creator dashboard and minimum admin affiliate/transaction/commission/payout screens. Defined strict data minimization and audit needs.
+- **Deliverable file paths:** docs/architecture/UI_UX_ARCHITECTURE.md §8.
+- **Technical decisions and rationale:** Specified admin-managed creator pilot, public creator information/terms, optional self-service creator dashboard and minimum admin affiliate/transaction/commission/payout screens. Defined strict data minimization and audit needs.
+- **Tests or verification evidence:** Scope compared against VISION 10-creator pilot and no-marketplace V1 exclusion.
+- **Dependencies on other squads:** Requires creator aggregate/referral endpoints and admin-only operational endpoints.
+- **Security/privacy considerations:** Creator sees own aggregate metrics only; no customer names, answers, PDF, payment instruments or other creators' data.
+- **Risks and unresolved issues:** Orchestra to approve portal scope; Backend/Security define APIs and role boundaries; owner approves payout policy.
+- **Next actions:** Prefer admin-managed pilot; expand dashboard only if approved and operationally needed.
+- **Implementation started?:** NO.
