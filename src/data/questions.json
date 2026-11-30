@@ -353,7 +353,7 @@
       "id": "love-059",
       "category": "playful",
       "categoryLabel": "Playful",
-      "text": "If you had one whole day with {name and no plans}, how would you spend it?"
+      "text": "If you had one whole day with {{name}} and no plans, how would you spend it?"
     },
     {
       "id": "love-060",
