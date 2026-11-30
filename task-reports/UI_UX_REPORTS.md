@@ -147,3 +147,18 @@ Current UI-001..UI-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Exact first-two-pairs boundary is OPEN and requires owner approval; Backend to confirm transient context.
 - **Next actions:** Owner locks preview boundary; Backend aligns preview response contract.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — UI-006 — Architecture task completion (Version 1.2)
+- **Task ID:** UI-006
+- **Task description:** Specify checkout initiation and pending, success, failure, cancelled, verification-delayed and retry states.
+- **Status:** DONE — UI-owned architecture deliverable completed; cross-squad integration/owner decisions remain explicitly open where noted.
+- **Work completed:** Defined UI payment state machine, customer copy, access rules, duplicate-submit behavior, provider handoff and authoritative backend status requirement. Mapped callbacks/redirects to status refresh only.
+- **Deliverable file paths:** docs/architecture/UI_UX_ARCHITECTURE.md §5 and §12 UI-T16–UI-T23.
+- **Technical decisions and rationale:** Defined UI payment state machine, customer copy, access rules, duplicate-submit behavior, provider handoff and authoritative backend status requirement. Mapped callbacks/redirects to status refresh only.
+- **Tests or verification evidence:** State transition consistency reviewed against VISION; no provider integration or live charge performed.
+- **Dependencies on other squads:** Await Backend order/status schema and Payments canonical enums, checkout payload, verification and retry semantics.
+- **Security/privacy considerations:** Never expose credentials/signatures; no browser-only paid state or secret in telemetry.
+- **Risks and unresolved issues:** Payments/Backend must finalize canonical states, callback/return semantics, verification latency, refund/chargeback mapping.
+- **Next actions:** Payments squad publishes state machine; Backend publishes order/status response.
+- **Implementation started?:** NO.
