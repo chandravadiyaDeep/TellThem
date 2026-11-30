@@ -72,3 +72,18 @@ Architecture handoff tasks are UI-001 through UI-009 in orchestra/UI_UX.md:
 After every task completion or blocker, append a dated entry with task ID, status, design/file evidence, screens/states affected, API dependencies, privacy implications, owner decisions and next action. Submit a consolidated handoff after all tasks are addressed.
 
 Current UI-001..UI-009 status: NOT STARTED. Next action: wait for the owner's common squad start prompt, then begin UI-001. Do not implement frontend code during this architecture handoff.
+
+
+### 2026-11-30 — UI-001 — Architecture task completion (Version 1.2)
+- **Task ID:** UI-001
+- **Task description:** Audit current frontend screens, question bank, themes, PDF generation, browser storage and GitHub Pages deployment.
+- **Status:** DONE — UI-owned architecture deliverable completed; cross-squad integration/owner decisions remain explicitly open where noted.
+- **Work completed:** Inspected React 19/Vite app, App.jsx, styles.css, question bank, README, package manifest, Vite base path, HTML metadata and existing UX/question specs. Recorded current screens, 70 prompts, exactly-seven selector, three PDF themes, sessionStorage/localStorage behavior, GoatCounter, lack of router/API/payment/test tooling, and reusable/modify/remove matrix.
+- **Deliverable file paths:** docs/architecture/UI_UX_ARCHITECTURE.md §1.1–1.5; source baseline links are recorded in the section.
+- **Technical decisions and rationale:** Inspected React 19/Vite app, App.jsx, styles.css, question bank, README, package manifest, Vite base path, HTML metadata and existing UX/question specs. Recorded current screens, 70 prompts, exactly-seven selector, three PDF themes, sessionStorage/localStorage behavior, GoatCounter, lack of router/API/payment/test tooling, and reusable/modify/remove matrix.
+- **Tests or verification evidence:** Manual source inspection of exact main-branch files; no application tests run because this was documentation-only.
+- **Dependencies on other squads:** No API exists in inspected frontend; paid preview/order/status/delivery interfaces specified in §7.
+- **Security/privacy considerations:** Found answer/name in sessionStorage and full letter in React state; current privacy text is legacy browser-only copy and must change after data-flow approval.
+- **Risks and unresolved issues:** Owner/Orchestra to confirm name/answer validation limits and content rights; Security to approve storage/analytics.
+- **Next actions:** Backend/Security review data handling; UI implementation remains unauthorized.
+- **Implementation started?:** NO.
