@@ -2,7 +2,7 @@
 
 **Squad:** Security  
 **Report owner:** Squad 4  
-**Status:** AWAITING FIRST HANDOFF  
+**Status:** HANDOFF READY FOR ORCHESTRA REVIEW  
 **Rule:** Append dated updates. Preserve earlier entries. Never mark DONE without evidence.
 
 ## Current task status
@@ -16,6 +16,9 @@
 | SEC-005 | Auth, authorization and RLS | DONE | security/SECURITY_ARCHITECTURE.md §5 | Documented; implementation verification remains outstanding. |
 | SEC-006 | API/browser/deployment security | DONE | security/SECURITY_ARCHITECTURE.md §6 | Documented; implementation verification remains outstanding. |
 | SEC-007 | Payment/webhook threats | DONE | security/SECURITY_ARCHITECTURE.md §7 | Documented; implementation verification remains outstanding. |
+| SEC-008 | Referral abuse threats | DONE | security/SECURITY_ARCHITECTURE.md §8 | Documented; implementation verification remains outstanding. |
+| SEC-009 | PDF entitlement/delivery threats | DONE | security/SECURITY_ARCHITECTURE.md §9 | Documented; implementation verification remains outstanding. |
+| SEC-010 | Security test matrix/release gate | DONE | security/SECURITY_ARCHITECTURE.md §10 | Documented; implementation verification remains outstanding. |t/webhook threats | DONE | security/SECURITY_ARCHITECTURE.md §7 | Documented; implementation verification remains outstanding. |
 | SEC-008 | Referral abuse threats | DONE | security/SECURITY_ARCHITECTURE.md §8 | Documented; implementation verification remains outstanding. |
 | SEC-009 | PDF entitlement/delivery threats | DONE | security/SECURITY_ARCHITECTURE.md §9 | Documented; implementation verification remains outstanding. |
 | SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |t/webhook threats | DONE | security/SECURITY_ARCHITECTURE.md §7 | Documented; implementation verification remains outstanding. |
@@ -231,3 +234,32 @@ Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's 
 - **Risks and unresolved issues:** No-account recovery and loss of browser-held answers after payment require a coherent flow.
 - **Next actions:** UI/Backend propose fulfilment handoff; Security retests unpaid/cross-order/expired-token cases after implementation.
 - **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — SEC-010 completed (architecture documentation)
+
+- **Task ID:** SEC-010
+- **Task description:** Security test matrix, severity workflow and release gate
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Defined 28 security tests, P0/P1 severity and escalation workflow, absolute blockers, pilot acceptance criteria and explicit implementation boundary.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-010 section mapping in the task traceability table).
+- **Technical decisions and rationale:** No release with unresolved Critical finding; High requires documented owner risk acceptance; security sign-off only after independent implementation verification.
+- **Tests / verification evidence:** Test cases are specified but not executed; no backend/payment/database exists in inspected main baseline.
+- **Dependencies on other squads:** All squads provide evidence; Orchestra coordinates integrated gate; owner authorizes pilot.
+- **Risks and unresolved issues:** Security approval remains withheld until test evidence exists.
+- **Next actions:** Orchestra review consolidated handoff; SEC-011–SEC-014 remain later implementation/review tasks.
+- **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — Consolidated Squad 4 handoff (Version 1.0)
+
+- **Task IDs:** SEC-001 through SEC-010 — all architecture documentation tasks DONE.
+- **Consolidated deliverable:** security/SECURITY_ARCHITECTURE.md.
+- **Branch:** squad/security-architecture.
+- **PR:** To be opened after final verification.
+- **Implementation status:** NOT AUTHORIZED / NOT PERFORMED.
+- **Security verification:** Architecture and source inspection only; no runtime, backend, database, Razorpay sandbox, RLS or penetration tests executed.
+- **Critical finding:** Current src/App.jsx creates and downloads/shares the full PDF client-side without payment. The paid V1 must remove this path and implement server-side verified entitlement before pilot.
+- **Owner decisions:** production domain/API topology; anonymous paid-order recovery; exact preview boundary; referral persistence and creator active-status timing; admin IdP/roles; retention schedule; commission hold/payout policy; incident/support owner; legal/privacy review.
+- **Orchestra review requested:** ACCEPTED / CHANGES REQUESTED / BLOCKED decision against all four squad submissions and cross-squad contracts.
+- **Security sign-off issued?:** NO — implementation verification remains a later task (SEC-011–SEC-014).
