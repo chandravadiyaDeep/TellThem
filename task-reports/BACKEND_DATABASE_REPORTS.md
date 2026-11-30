@@ -168,3 +168,17 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Content recovery is impossible if browser data is cleared before the first fulfilment payload reaches server; temporary storage is not yet approved/provider-selected; entitlement expiry, partial refund treatment and preview boundary remain OPEN.
 - **Next actions:** BE-008 migration/backup/restore/observability; BE-009 test matrix and phased implementation. No implementation started.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — BE-005 schema refinement and BE-008 operations design (Version 1.9)
+- **Task ID(s):** BE-005 refinement; BE-008
+- **Task description:** Refine payout allocation retry history; define migrations, environments, backup/restore, observability and operational data lifecycle.
+- **Status:** BE-005 refinement DONE; BE-008 DONE — provider capabilities and operational targets pending owner confirmation.
+- **Work completed:** Updated BE-003 payout_items proposal to use reserved/settled/released allocation history and a partial unique active-allocation constraint. Defined environment separation, secrets/configuration, Supabase CLI migration workflow, backup and restore procedure, financial reconciliation, structured logs, metrics, alerts, runbooks, CI gates and lifecycle operations.
+- **Deliverable file paths:** `docs/architecture/backend/BE-003_DATABASE_SCHEMA.md`; `docs/architecture/backend/BE-008_OPERATIONS_BACKUP_AND_OBSERVABILITY.md`
+- **Technical decisions and rationale:** Avoid unconditional payout-item uniqueness that would block retry after a released failed transfer; preserve allocation history and allow only one active reservation/settlement. Treat Render instances as stateless. Do not assume Supabase backup/PITR features without plan verification. A backup is valid only after restore test.
+- **Tests or verification evidence:** Documentation reviewed against VISION operational readiness, maintainability and security requirements. BE-003 payout constraint amendment reviewed against BE-005 concurrency model. No migrations, infrastructure, monitoring or restore operations executed.
+- **Dependencies on other squads:** Payments reconciliation and payout evidence; Security secret/RLS/log/retention review; Orchestra/owner domain, hosting, RPO/RTO, backup retention, incident owner and monitoring provider decisions.
+- **Risks and unresolved issues:** Supabase backup/PITR depends on selected plan; RPO/RTO unknown; exact deployment workflow filename unverified; no monitoring/alert provider confirmed; no production credentials or infrastructure inspected.
+- **Next actions:** BE-009 testing matrix, dependency plan and phased implementation roadmap. No implementation started.
+- **Implementation started?:** NO.
