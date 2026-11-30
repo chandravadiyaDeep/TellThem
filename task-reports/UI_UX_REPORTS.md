@@ -132,3 +132,18 @@ Current UI-001..UI-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Owner approval required for skip behavior, 40-char name max and 1200-char answer max/Unicode counting.
 - **Next actions:** Backend to publish canonical validation schema; owner to confirm optional answer policy.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — UI-005 — Architecture task completion (Version 1.2)
+- **Task ID:** UI-005
+- **Task description:** Define partial preview content boundary and transparent ₹10 paywall.
+- **Status:** DONE — UI-owned architecture deliverable completed; cross-squad integration/owner decisions remain explicitly open where noted.
+- **Work completed:** Recommended introduction plus first two actual Q&A pairs, explicit locked remainder, ₹10 total, edit answers action and invalidation on changes. Defined response/data boundary prohibiting hidden content, full letter, PDF bytes/base64 or client reconstruction path.
+- **Deliverable file paths:** docs/architecture/UI_UX_ARCHITECTURE.md §3.6 and §14 UI-D01.
+- **Technical decisions and rationale:** Recommended introduction plus first two actual Q&A pairs, explicit locked remainder, ₹10 total, edit answers action and invalidation on changes. Defined response/data boundary prohibiting hidden content, full letter, PDF bytes/base64 or client reconstruction path.
+- **Tests or verification evidence:** Compared proposal to VISION; explicitly labeled proposal, not locked decision.
+- **Dependencies on other squads:** Backend preview API must return only owner-approved visible content and version/expiry metadata.
+- **Security/privacy considerations:** No full letter or hidden answer content in client response/DOM; no blur overlay concealing delivered content.
+- **Risks and unresolved issues:** Exact first-two-pairs boundary is OPEN and requires owner approval; Backend to confirm transient context.
+- **Next actions:** Owner locks preview boundary; Backend aligns preview response contract.
+- **Implementation started?:** NO.
