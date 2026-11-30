@@ -52,3 +52,24 @@
 - Result: ACCEPTED / CHANGES REQUESTED / BLOCKED
 - Required corrections:
 - Follow-up report reference:
+
+
+# 2026-11-30 — Execution assignment status (Version 1.1)
+
+Workstream: READY / ASSIGNED — awaiting owner start instruction. Implementation/security sign-off: NOT AUTHORIZED.
+
+Architecture handoff tasks are SEC-001 through SEC-010 in orchestra/SECURITY.md:
+1. SEC-001 system context, data-flow and trust-boundary diagrams.
+2. SEC-002 threat model.
+3. SEC-003 data classification and retention map.
+4. SEC-004 transient-content, logging and cache controls.
+5. SEC-005 authentication, authorization and RLS matrix.
+6. SEC-006 API/browser/deployment security baseline.
+7. SEC-007 payment and webhook attack cases.
+8. SEC-008 referral abuse cases.
+9. SEC-009 PDF entitlement/delivery threats.
+10. SEC-010 security test matrix and release gates.
+
+After every task completion or finding, append a dated entry with task ID, status, evidence, severity, affected squads, mitigation/residual risk, owner decisions and next action. Submit a consolidated handoff after all tasks are addressed.
+
+Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's common squad start prompt, then begin SEC-001. Do not issue security sign-off before implemented controls have been tested.
