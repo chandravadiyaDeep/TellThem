@@ -126,3 +126,17 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Cross-site GitHub Pages/Render cookie restrictions; order capability delivery; preview boundary owner decision; question bank/versioning source; payment vocabulary; refund and entitlement semantics; admin identity.
 - **Next actions:** BE-005 transaction/state design; BE-006 referral contract; BE-007 PDF retry/recovery. No implementation started.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — BE-005 transactions, idempotency and state model (Version 1.6)
+- **Task ID:** BE-005
+- **Task description:** Define transaction boundaries, unique constraints, idempotency keys, event deduplication, state transitions and concurrency handling.
+- **Status:** DONE — canonical payment/refund enums pending Squad 3 reconciliation.
+- **Work completed:** Documented separate order/payment/entitlement/commission/payout/webhook state machines; atomic payment-capture + entitlement + commission transaction; refund/chargeback compensating entries; replay/out-of-order handling; idempotency matrix; row/advisory locking; payout allocation concurrency and reconciliation.
+- **Deliverable file paths:** `docs/architecture/backend/BE-005_TRANSACTIONS_AND_STATES.md`
+- **Technical decisions and rationale:** Payment capture is distinct from authorization. Provider verification occurs before the DB transaction; all internal financial effects commit atomically. Unique provider event/payment IDs, one entitlement per order, one commission per order and ledger idempotency keys protect retries. No provider network call or PDF rendering inside a financial transaction.
+- **Tests or verification evidence:** State/transaction consistency review against VISION locked financial rules and Squad 3 payment/refund assignment. Documentation review only; no DB transaction or provider test executed.
+- **Dependencies on other squads:** Payments to finalize canonical states, event allowlist, refund and dispute semantics; Security to review internal trusted event boundary; Orchestra/owner to decide partial refunds, chargeback recovery and payout policies.
+- **Risks and unresolved issues:** Partial refund commission formula; post-payout recovery accounting; event receipt/acknowledgement model; provider order idempotency support; payout item release history; dispute entitlement treatment.
+- **Next actions:** Refine BE-003 payout_items allocation-state constraint; BE-006 referral algorithm; BE-007 transient PDF/recovery.
+- **Implementation started?:** NO.
