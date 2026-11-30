@@ -2,7 +2,7 @@
 
 **Squad:** Payments  
 **Report owner:** Squad 3  
-**Status:** AWAITING FIRST HANDOFF  
+**Status:** ARCHITECTURE HANDOFF SUBMITTED — ORCHESTRA REVIEW PENDING  
 **Rule:** Append dated updates. Preserve earlier entries. Never mark DONE without evidence.
 
 ## Current task status
