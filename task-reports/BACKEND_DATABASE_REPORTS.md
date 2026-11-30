@@ -112,3 +112,17 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Affiliate vs influencer naming; optional supporting tables; admin auth FK; Supabase service-role vs restricted runtime role; partial refunds and post-payout recovery; payout allocation model; retention durations; migration authority all require review/owner decisions.
 - **Next actions:** BE-004 API contracts; BE-005 transaction/state model; BE-006 attribution and BE-007 fulfilment detail. No implementation started.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — BE-004 REST API contract (Version 1.5)
+- **Task ID:** BE-004
+- **Task description:** Define /api/v1 endpoints for referral resolution, letter preview/session strategy, order creation, payment status/verification, PDF fulfilment, creator/admin and health.
+- **Status:** DONE — proposed contract pending cross-squad reconciliation.
+- **Work completed:** Added endpoint catalogue with methods, paths, ownership and auth; request/response examples; order capability model; preview-token/content-fingerprint concept; creator/admin APIs; PDF streaming headers; common error envelope/status map; pagination and idempotency conventions.
+- **Deliverable file paths:** `docs/architecture/backend/BE-004_API_CONTRACT.md`
+- **Technical decisions and rationale:** Use POST for referral resolution because it records a click and updates attribution. Server assigns ₹1,000 paise. Preview token binds content fingerprint without storing answers. Public order ID is not authorization. Squad 3 verifies provider signatures/status; Squad 1 applies trusted normalized payment events.
+- **Tests or verification evidence:** Contract reviewed against VISION customer flow and Squad 2/3/4 assignment boundaries. Request/response and error matrix reviewed as documentation; no API implementation or live provider request executed.
+- **Dependencies on other squads:** UI/UX must finalize preview boundary, editable letter and recovery UX; Payments must finalize adapter/event/payment/refund states; Security must approve order capability, cookies/CORS/CSRF, preview token, auth and rate limits.
+- **Risks and unresolved issues:** Cross-site GitHub Pages/Render cookie restrictions; order capability delivery; preview boundary owner decision; question bank/versioning source; payment vocabulary; refund and entitlement semantics; admin identity.
+- **Next actions:** BE-005 transaction/state design; BE-006 referral contract; BE-007 PDF retry/recovery. No implementation started.
+- **Implementation started?:** NO.
