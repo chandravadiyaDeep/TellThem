@@ -394,7 +394,7 @@ No eligible attribution means zero creator commission. Failed, abandoned, author
 ### Partial-refund rounding
 
 For partial refunds, calculate cumulative reversal from the cumulative refunded gross amount, not by rounding each refund event independently:
-`target_reversal_pa​​ise = round_half_up(cumulative_refunded_pa​​ise × 350 / 1000)`
+`target_reversal_paise = round_half_up(cumulative_refunded_paise × 350 / 1000)`
 Cap reversal at the original 350 paise. The delta from prior cumulative reversal is the new ledger adjustment. For a full refund of 1,000 paise, reverse exactly 350 paise. The exact accounting treatment for tax/fee allocation and partial refunds requires owner/accountant approval.
 
 ## 11. Refunds, disputes and chargebacks — PAY-008
@@ -491,14 +491,14 @@ Backend owns schema/migrations. Payments requires these logical records and cons
 
 | Logical record | Minimum fields / constraints |
 |---|---|
-| Internal order | opaque ID, immutable amount_pa​​ise=1000, currency=INR, order state, attribution reference, created_at |
+| Internal order | opaque ID, immutable amount_paise=1000, currency=INR, order state, attribution reference, created_at |
 | Provider order mapping | provider, environment/account scope, provider_order_id UNIQUE, internal_order_id, receipt UNIQUE, amount/currency, provider state |
 | Payment attempt | attempt ID, internal order ID, provider order ID, attempt number, state, created_at |
-| Payment | provider_payment_id UNIQUE within provider/account/environment, provider_order_id, amount_pa​​ise, currency, method (minimised), captured flag, status, captured_at, refunded_amount_pa​​ise |
+| Payment | provider_payment_id UNIQUE within provider/account/environment, provider_order_id, amount_paise, currency, method (minimised), captured flag, status, captured_at, refunded_amount_paise |
 | Webhook inbox | provider event ID unique in provider/environment/account scope, event type, raw payload or encrypted/minimised payload, payload hash, signature version/verified flag, received_at, provider_created_at, processing status, attempts, processed_at |
-| Refund | provider_refund_id unique, payment ID, amount_pa​​ise, currency, status, idempotency reference, timestamps |
+| Refund | provider_refund_id unique, payment ID, amount_paise, currency, status, idempotency reference, timestamps |
 | Dispute | provider_dispute_id unique, payment ID, amount, status, due_at, outcome, evidence metadata |
-| Commission ledger | internal order ID unique for accrual, affiliate ID, gross amount, rate, commission amount_pa​​ise, status, reversal entries, timestamps |
+| Commission ledger | internal order ID unique for accrual, affiliate ID, gross amount, rate, commission amount_paise, status, reversal entries, timestamps |
 | Settlement allocation | provider settlement ID, payment ID, gross, fee, fee_tax, adjustments, net, UTR, settlement date/status |
 | Creator payout | payout batch/transaction ID, creator ID, amount, state, approval and bank reference metadata |
 | Transactional outbox | unique event key, event type, aggregate ID, payload reference, state, attempts, timestamps |
