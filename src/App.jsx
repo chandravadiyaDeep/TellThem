@@ -335,7 +335,7 @@ export default function App() {
       {stage === "privacy" && <main className="preview-stage info-page">
         <button className="text-btn" onClick={()=>setStage("home")}>← Back to TellThem</button>
         <span className="eyebrow">YOUR PRIVACY</span><h1>Private by design.</h1>
-        <p>TellThem does not require an account and does not use an application database. Your answers are processed in this browser.</p>
+        <p>TellThem does not require an account or store your answers on an application server. Your answers are processed in this browser. We use GoatCounter, when configured, to count aggregate site visits. The counter records visits even when someone leaves immediately; it does not receive the answers you type into TellThem.</p>
         <h2>What stays in this browser?</h2><p>Your selected questions and answers are held in page memory and sessionStorage for the current tab. A small list of recent question-set identifiers is kept in localStorage to reduce repeated combinations. The answer text is not stored in that history.</p>
         <h2>What happens when you share?</h2><p>Nothing is sent until you choose to download or share. If you use the device share sheet, the browser and the destination app handle the file according to their own policies.</p>
         <h2>Important limitations</h2><p>Other people with access to your device or browser session may be able to see information on that device. Browser extensions and operating-system features may also process information. Avoid entering sensitive personal information.</p>
@@ -366,6 +366,7 @@ export default function App() {
       </main>}
 
       <footer className="footer">
+        <VisitCounter />
         <div className="footer-brand">TellThem<span>✳</span></div>
         <p>For the things that are easier to write.</p>
         <div className="footer-links"><a href="#privacy" onClick={e=>{e.preventDefault();setStage("privacy");}}>Privacy</a><a href="#about" onClick={e=>{e.preventDefault();setStage("about");}}>About</a></div>
