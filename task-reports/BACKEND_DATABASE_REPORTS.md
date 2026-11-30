@@ -2,22 +2,22 @@
 
 **Squad:** Backend + Database  
 **Report owner:** Squad 1  
-**Status:** AWAITING FIRST HANDOFF  
+**Status:** READY FOR ORCHESTRA REVIEW — ARCHITECTURE ONLY  
 **Rule:** Append dated updates. Preserve earlier entries. Never mark DONE without evidence.
 
 ## Current task status
 
 | Task ID | Assigned work | Status | Evidence | Blocker / next action |
 |---|---|---|---|---|
-| BE-001 | Current-state repository audit | NOT STARTED | — | Inspect frontend, storage, PDF and deployment |
-| BE-002 | Backend/deployment architecture | NOT STARTED | — | Submit component diagram |
-| BE-003 | ERD and data dictionary | NOT STARTED | — | Coordinate Payments/Security |
-| BE-004 | API contract | NOT STARTED | — | Coordinate UI/UX/Payments |
-| BE-005 | Transactions/idempotency | NOT STARTED | — | Align canonical payment states |
-| BE-006 | Referral attribution design | NOT STARTED | — | Align Security and locked attribution |
-| BE-007 | PDF transient processing/delivery | NOT STARTED | — | Resolve safe recovery design |
-| BE-008 | Migration/backup/observability | NOT STARTED | — | Confirm Render/Supabase readiness |
-| BE-009 | Tests and implementation plan | NOT STARTED | — | Depends on architecture outputs |
+| BE-001 | Current-state repository audit | DONE | docs/architecture/backend/BE-001_CURRENT_STATE_AUDIT.md | Exact Actions workflow path remains unverified |
+| BE-002 | Backend/deployment architecture | DONE — PROPOSED | docs/architecture/backend/BE-002_BACKEND_ARCHITECTURE.md | Orchestra approval; hosting/domain decisions |
+| BE-003 | ERD and data dictionary | DONE — PROPOSED | docs/architecture/backend/BE-003_DATABASE_SCHEMA.md | Payments/Security schema and RLS review |
+| BE-004 | API contract | DONE — PROPOSED | docs/architecture/backend/BE-004_API_CONTRACT.md | UI/UX, Payments and Security contract reconciliation |
+| BE-005 | Transactions/idempotency | DONE — PROPOSED | docs/architecture/backend/BE-005_TRANSACTIONS_AND_STATES.md | Squad 3 state/refund mapping; owner policy |
+| BE-006 | Referral attribution design | DONE — PROPOSED | docs/architecture/backend/BE-006_REFERRAL_ATTRIBUTION.md | Security token/cookie review; owner domain/eligibility decisions |
+| BE-007 | PDF transient processing/delivery | DONE — PROPOSED | docs/architecture/backend/BE-007_PDF_FULFILMENT_AND_PRIVACY.md | Security/owner approval of recovery store and TTL |
+| BE-008 | Migration/backup/observability | DONE — PROPOSED | docs/architecture/backend/BE-008_OPERATIONS_BACKUP_AND_OBSERVABILITY.md | Confirm Render/Supabase plans, RPO/RTO and monitoring |
+| BE-009 | Tests and implementation plan | DONE | docs/architecture/backend/BE-009_TEST_PLAN_AND_IMPLEMENTATION_ROADMAP.md | Cross-squad test contract and owner approval |
 
 ## Required first handoff
 - Current-state audit and gap list.
@@ -196,3 +196,18 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Preview/editor decision, cookie/domain, transient store, partial refund/recovery, payout policy, admin identity, RPO/RTO, backup/monitoring provider remain OPEN.
 - **Next actions:** Consolidate index and final handoff; verify all deliverables/report; open PR for Orchestra review. No implementation started.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — Consolidated Squad 1 architecture handoff (Version 2.1)
+- **Task ID(s):** BE-001 through BE-009
+- **Task description:** Complete the assigned architecture-lock work packages, verify deliverables, maintain this report and submit the consolidated handoff for Orchestra review.
+- **Status:** DONE — READY FOR ORCHESTRA REVIEW. Cross-squad acceptance and owner decisions remain pending.
+- **Work completed:** All nine task deliverables completed. Added architecture pack index and consolidated Squad 1 handoff. Updated this report's task-status table. Read the current main-branch VISION, ORCHESTRA, Squad 1 assignment/report and Squad 2/3/4 assignment documents before designing. Work is on the separate squad/backend-architecture branch.
+- **Deliverable file paths:** `docs/architecture/backend/README.md`; `docs/architecture/backend/SQUAD_1_ARCHITECTURE_HANDOFF.md`; `docs/architecture/backend/BE-001_CURRENT_STATE_AUDIT.md`; `docs/architecture/backend/BE-002_BACKEND_ARCHITECTURE.md`; `docs/architecture/backend/BE-003_DATABASE_SCHEMA.md`; `docs/architecture/backend/BE-004_API_CONTRACT.md`; `docs/architecture/backend/BE-005_TRANSACTIONS_AND_STATES.md`; `docs/architecture/backend/BE-006_REFERRAL_ATTRIBUTION.md`; `docs/architecture/backend/BE-007_PDF_FULFILMENT_AND_PRIVACY.md`; `docs/architecture/backend/BE-008_OPERATIONS_BACKUP_AND_OBSERVABILITY.md`; `docs/architecture/backend/BE-009_TEST_PLAN_AND_IMPLEMENTATION_ROADMAP.md`.
+- **Technical decisions and rationale:** V1 modular monolith; existing React/Vite retained subject to hosting approval; FastAPI on proposed Render; Supabase PostgreSQL; server-side fixed ₹10 order; 35% gross commission; last eligible click/30-day same-browser attribution; verified capture before entitlement; backend-only PDF; no permanent answer/PDF storage; append-only financial adjustments and idempotent event handling. Proposals and open decisions are labelled in documents.
+- **Tests or verification evidence:** Read-only source audit and document cross-check completed. Deliverable file existence and report will be verified on the squad branch before PR. No executable application tests, SQL migrations, database operations, production changes, live payment or deployment performed because this is architecture-only.
+- **Dependencies on other squads:** Squad 2 preview boundary/editor/recovery and UI contract; Squad 3 payment states/verified event/refund/reconciliation; Squad 4 RLS/auth/token/cookie/temporary content/security review; Orchestra/owner decisions recorded in consolidated handoff.
+- **Risks and unresolved issues:** Client-side PDF bypass must be removed during authorized implementation; cross-site cookie issue; temporary content store/TTL approval; partial refund and post-payout recovery policy; payout threshold/hold/schedule; admin identity; RPO/RTO and Supabase backup plan; production domain and legal review remain open.
+- **Next actions:** Orchestra reviews PR, reconciles all four squad contracts and records ADRs/owner decisions. Squad 1 makes requested documentation revisions on this branch/approved follow-up branch. Implementation remains blocked until owner explicitly authorizes it.
+- **Implementation started?:** NO.
+- **Squad readiness:** READY FOR ORCHESTRA REVIEW; NOT READY FOR IMPLEMENTATION AUTHORIZATION.
