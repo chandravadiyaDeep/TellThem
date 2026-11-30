@@ -1,9 +1,50 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { jsPDF } from "jspdf";
 import bank from "./data/questions.json";
 
 const STORAGE_KEY = "tellthem-session-v1";
 const HISTORY_KEY = "tellthem-recent-combinations-v1";
+const COUNTER_ENDPOINT = import.meta.env.VITE_GOATCOUNTER_URL || "";
+
+function VisitCounter() {
+  useEffect(() => {
+    // GoatCounter counts a visitor's first visit in a session, including quick bounces.
+    if (!COUNTER_ENDPOINT) return;
+
+    const renderCounter = () => {
+      if (window.goatcounter?.visit_count && !window.__tellthemVisitCounterRendered) {
+        window.__tellthemVisitCounterRendered = true;
+        window.goatcounter.visit_count({
+          append: "#tellthem-visit-count",
+          path: "TOTAL",
+          no_branding: true
+        });
+      }
+    };
+
+    let script = document.querySelector("script[data-tellthem-counter]");
+    if (script) {
+      if (window.goatcounter?.visit_count) renderCounter();
+      else script.addEventListener("load", renderCounter, { once: true });
+      return;
+    }
+
+    script = document.createElement("script");
+    script.dataset.tellthemCounter = "true";
+    script.dataset.goatcounter = COUNTER_ENDPOINT;
+    script.src = "https://gc.zgo.at/count.js";
+    script.async = true;
+    script.addEventListener("load", renderCounter, { once: true });
+    document.head.appendChild(script);
+  }, []);
+
+  return (
+    <div className="footer-counter" aria-label="Total TellThem visits">
+      <span className="footer-counter-label">TOTAL VISITS</span>
+      <span id="tellthem-visit-count" className="footer-counter-value">0</span>
+    </div>
+  );
+}
 const moods = [
   { id:"all", label:"A little bit of everything", hint:"A balanced mix" },
   { id:"romantic", label:"Romantic", hint:"Love, affection and butterflies" },
@@ -176,9 +217,6 @@ export default function App() {
 
   async function shareLetter() {
     const pdf = new jsPDF({ unit:"mm", format:"a4" });
-    pdf.setFont("times","normal");
-    pdf.setFontSize(12);
-    pdf.text(pdf.splitTextToSize(letter, 165), 22, 25);
     pdf.setFont("times","normal");
     pdf.setFontSize(12);
     const wrapped = pdf.splitTextToSize(letter, 165);
