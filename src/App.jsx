@@ -33,21 +33,37 @@ function shuffle(items) {
 
 function selectQuestions(mood, includeAdult) {
   let pool = bank.questions.filter(q => !q.adultsOnly || includeAdult);
+  const categoryMap = {
+    romantic:["romantic","love"], deep:["deep","important"],
+    fun:["fun","random","juicy"], serious:["serious","important"],
+    cute:["cute","flirty"], "new-relationship":["new-relationship","cute","fun"]
+  };
   if (mood !== "all") {
-    const categoryMap = {
-      romantic:["romantic","love"], deep:["deep","important"],
-      fun:["fun","random","juicy"], serious:["serious","important"],
-      cute:["cute","flirty"], "new-relationship":["new-relationship","cute","fun"]
-    };
     const allowed = categoryMap[mood] || [];
     const preferred = pool.filter(q => allowed.includes(q.category));
-    // If a selected theme has fewer than seven questions, fill from the full safe pool.
+    // If the chosen theme is small, safely top it up from the remaining pool.
     pool = preferred.length >= 7 ? preferred : [...preferred, ...pool.filter(q => !allowed.includes(q.category))];
   }
   const recent = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+  const grouped = pool.reduce((groups, question) => {
+    (groups[question.category] ||= []).push(question);
+    return groups;
+  }, {});
   let picked = [];
   for (let attempt = 0; attempt < 8; attempt++) {
-    picked = shuffle(pool).slice(0, 7);
+    // Round-robin across shuffled categories keeps each seven-question session varied.
+    const groups = shuffle(Object.keys(grouped)).map(key => shuffle(grouped[key]));
+    const round = [];
+    while (round.length < 7) {
+      let added = false;
+      for (const group of groups) {
+        const next = group.pop();
+        if (next) { round.push(next); added = true; }
+        if (round.length === 7) break;
+      }
+      if (!added) break;
+    }
+    picked = round;
     const signature = picked.map(q => q.id).sort().join("|");
     if (!recent.includes(signature)) {
       localStorage.setItem(HISTORY_KEY, JSON.stringify([signature, ...recent].slice(0, 12)));
