@@ -17,6 +17,9 @@
 | SEC-006 | API/browser/deployment security | DONE | security/SECURITY_ARCHITECTURE.md §6 | Documented; implementation verification remains outstanding. |
 | SEC-007 | Payment/webhook threats | DONE | security/SECURITY_ARCHITECTURE.md §7 | Documented; implementation verification remains outstanding. |
 | SEC-008 | Referral abuse threats | DONE | security/SECURITY_ARCHITECTURE.md §8 | Documented; implementation verification remains outstanding. |
+| SEC-009 | PDF entitlement/delivery threats | DONE | security/SECURITY_ARCHITECTURE.md §9 | Documented; implementation verification remains outstanding. |
+| SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |t/webhook threats | DONE | security/SECURITY_ARCHITECTURE.md §7 | Documented; implementation verification remains outstanding. |
+| SEC-008 | Referral abuse threats | DONE | security/SECURITY_ARCHITECTURE.md §8 | Documented; implementation verification remains outstanding. |
 | SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
 | SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |t/webhook threats | DONE | security/SECURITY_ARCHITECTURE.md §7 | Documented; implementation verification remains outstanding. |
 | SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
@@ -212,4 +215,19 @@ Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's 
 - **Dependencies on other squads:** Backend attribution contract; UI browser storage; owner/domain topology and eligibility timing decisions.
 - **Risks and unresolved issues:** GitHub Pages and Render are cross-site; third-party-cookie restrictions may break persistence; active creator timing is open.
 - **Next actions:** Orchestra choose domain/storage approach and eligibility timing; Backend design attribution record.
+- **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — SEC-009 completed (architecture documentation)
+
+- **Task ID:** SEC-009
+- **Task description:** PDF entitlement and delivery threats
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Specified server-side paid entitlement, scoped high-entropy capability, expiry/revocation/retry, no-store streaming, filename safety, temporary file controls and abuse tests.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-009 section mapping in the task traceability table).
+- **Technical decisions and rationale:** Remove direct client-side jsPDF export/share from paid flow; never rely on hiding buttons or localStorage flags; check entitlement on every generation/retry.
+- **Tests / verification evidence:** Static code inspection confirmed makePdf/downloadPdf/shareLetter generate and deliver a complete PDF client-side without payment. No code changed and no runtime abuse test performed.
+- **Dependencies on other squads:** Backend owns PDF generator/entitlement; UI removes client export and defines retry; Payments defines captured state.
+- **Risks and unresolved issues:** No-account recovery and loss of browser-held answers after payment require a coherent flow.
+- **Next actions:** UI/Backend propose fulfilment handoff; Security retests unpaid/cross-order/expired-token cases after implementation.
 - **Security sign-off issued?:** NO.
