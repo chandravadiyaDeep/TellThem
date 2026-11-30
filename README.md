@@ -23,7 +23,7 @@ npm run preview
 ```
 
 ## Question engine
-- Question bank: `public/questions.json`
+- Question bank: `src/data/questions.json` (498 unique prompts); `public/questions.json` is retained as a static copy.
 - 7 questions are selected per session.
 - Fisher–Yates shuffle randomizes the eligible pool.
 - The selector attempts to avoid recent identical combinations on the same browser.
