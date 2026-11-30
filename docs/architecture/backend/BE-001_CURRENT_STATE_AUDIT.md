@@ -1,0 +1,139 @@
+# BE-001 — Current-State Repository Audit
+
+**Squad:** Backend + Database  
+**Status:** DONE — documentation audit completed against `main`  
+**Audit date:** 2026-11-30  
+**Repository:** `chandravadiyaDeep/TellThem`  
+**Base branch inspected:** `main`  
+**Scope:** Read-only inspection. No application files changed.
+
+## 1. Executive finding
+
+The current repository is a browser-only React/Vite product. It has no application backend, database, server-side authentication, payment integration, affiliate persistence, paid entitlement service, or server-side PDF generation in the inspected application package.
+
+The current product already contains reusable customer-facing assets: a 70-prompt romantic question bank, recipient selection and name interpolation, exactly-seven-question selection, answer editing, three PDF visual themes, responsive styles, and privacy/about pages.
+
+The critical migration issue is that the current frontend creates and distributes the complete PDF without payment. This is acceptable for the current free prototype but is an explicit paid-product bypass if retained in V1. It must be removed or made non-authoritative when the paid flow is implemented.
+
+## 2. Files inspected and evidence
+
+| Repository path | Observed evidence | Architectural implication |
+|---|---|---|
+| `README.md` | Describes Vite + React, jsPDF, sessionStorage, localStorage question-set history, and explicitly says no backend/database/authentication | Confirms frontend-only baseline |
+| `package.json` | React 19.1, React DOM 19.1, Vite 6.3.5, jsPDF 3.0.1; scripts only dev/build/preview | No backend, database, test or lint script declared here |
+| `src/main.jsx` | React StrictMode mounts `App`; imports `styles.css` | Single frontend entry point |
+| `src/App.jsx` | Contains customer flow, question selection, session persistence, letter assembly, PDF generation, sharing and footer counter | Current responsibilities are concentrated in one component/module |
+| `src/data/questions.json` | 70 question records with id/category/categoryLabel/text and `{{name}}` placeholders | Reusable content asset; preserve as source data subject to validation/versioning |
+| `src/styles.css` | Responsive styles, question/preview layout, three letter themes | Reusable visual baseline; no backend implications |
+| `index.html` | Static Vite document, metadata and font loading | Static frontend deployment |
+| `vite.config.js` | Vite base path is `/TellThem/` for GitHub Pages project-site deployment | Keep path/base alignment when deployment remains GitHub Pages |
+
+The repository README states that GitHub Actions deploys GitHub Pages. The Vite base path corroborates project-site deployment. The exact workflow filename and deployment settings were not independently confirmed in this audit; do not treat an assumed workflow path as evidence.
+
+## 3. Existing customer flow
+
+Observed stages in `src/App.jsx`:
+
+1. Home: recipient type, recipient name and PDF template selection.
+2. Questions: seven selected prompts, progress, back/next/skip and answer editing.
+3. Preview: full generated letter in an editable textarea.
+4. Privacy and About informational stages.
+
+Recipient options currently include boyfriend, girlfriend, partner and someone special. Three styles exist: Classic Letter, Romantic Blush and Minimal.
+
+The question engine selects seven records from the 70-record JSON bank, personalises each prompt with the recipient name, and omits unanswered questions from the letter. Recent question-set signatures are stored in localStorage to reduce repeated combinations.
+
+## 4. Browser storage and content handling
+
+Observed storage behaviour:
+
+- `sessionStorage["tellthem-session-v2"]` stores recipient type, recipient name, template, selected questions, answer object and current step.
+- `localStorage["tellthem-recent-combinations-v2"]` stores only recent question-set signatures, not answer text.
+- Answers and letter text are also held in React component state.
+- The current privacy page accurately describes browser-side answer processing for the current free product, but it will need revision once the paid backend transmits content for fulfilment.
+- No server-side retention behaviour exists because no application backend is present.
+
+## 5. Critical paid-PDF bypass
+
+The current `downloadPdf()` calls the client-side `makePdf()` function and then `pdf.save(...)`. The current `shareLetter()` also calls `makePdf()`, creates a PDF Blob/File and invokes the Web Share API; its fallback calls `downloadPdf()`.
+
+Consequences:
+
+- A visitor can obtain the complete PDF without a payment.
+- There is no order, payment, entitlement or server-side authorization check.
+- Hiding a button or adding a frontend paywall is not a security boundary.
+- The jsPDF code and all content needed to construct the complete PDF are shipped to the browser.
+
+**Required V1 change:** the complete paid artifact must be generated by the backend only after a verified paid entitlement. The browser must not contain an alternate complete-PDF generator or direct share/download route. The current styles/layout may be ported to a backend PDF template, but the browser-side full-document generation path must be disabled/removed. A partial preview may remain client-side only if its boundary cannot reveal the complete paid artifact.
+
+## 6. Keep / modify / remove / replace matrix
+
+| Existing asset/behaviour | Recommendation | Reason |
+|---|---|---|
+| React 19 + Vite frontend | KEEP | Existing product stack; V1 architecture retains it |
+| Recipient choices and name input | KEEP / VALIDATE | Explicit V1 requirement |
+| 70-question JSON bank | KEEP / VERSION | Existing content asset; validate prompt IDs and interpolation |
+| Seven-question selection | KEEP / MODIFY | Preserve exactly seven; make selection reproducible for preview and fulfilment |
+| Recipient interpolation | KEEP / TEST | Required personalisation |
+| Answer editing and navigation | KEEP | Required customer journey |
+| Three PDF themes | KEEP / PORT | Reuse visual direction in backend PDF renderer |
+| Full letter preview textarea | MODIFY | Must become approved partial preview; exact boundary is owner decision |
+| `jsPDF` browser generation | REMOVE FROM PAID PATH | Otherwise paid entitlement can be bypassed |
+| Browser `downloadPdf()` | REMOVE / REPLACE | Backend-authorized PDF stream only |
+| Browser `shareLetter()` full-PDF path | REMOVE / REPLACE | Share only a PDF obtained through paid backend delivery |
+| sessionStorage answers | MODIFY | Existing tab-close recovery is insufficient for paid retry |
+| localStorage question signatures | REVIEW / KEEP OPTIONAL | Contains metadata, but privacy/retention review still required |
+| GoatCounter visit counter | KEEP SUBJECT TO PRIVACY REVIEW | Aggregate analytics only; no answer/name/order identifiers |
+| Current privacy page | UPDATE | Must disclose post-payment transmission and transient fulfilment processing |
+| Vite `base: "/TellThem/"` | KEEP IF GITHUB PAGES REMAINS | Must align with final frontend deployment |
+| Static GitHub Pages frontend | KEEP PROPOSED | API base URL must be environment-configured; backend separately hosted |
+| No backend/database/auth | REPLACE | V1 requires FastAPI and persistent financial/operational records |
+
+## 7. Deployment and dependency findings
+
+- Frontend is configured as a Vite project-site build under `/TellThem/`.
+- README documents GitHub Pages deployment through GitHub Actions.
+- The inspected package manifest contains no FastAPI, database, Supabase or payment dependencies; those belong in a separately managed backend service.
+- The package manifest has no test, lint or type-check scripts. This is a gap to address in implementation planning, not something to implement during architecture lock.
+- GoatCounter is conditionally loaded using `VITE_GOATCOUNTER_URL`; event design must remain aggregate and must never include names, answers, PDF text, referral tokens or payment credentials.
+
+## 8. Migration implications
+
+1. Preserve the existing question bank and validate its schema in backend/frontend contract tests.
+2. Define one canonical letter composition specification so preview and final PDF cannot drift.
+3. Keep answers in browser state during composition; transmit only when needed for preview/fulfilment.
+4. After payment, submit the final content payload to the backend for server-side PDF generation.
+5. Remove the client-side complete PDF path before enabling paid checkout.
+6. Create backend order/payment/entitlement records and verified event processing.
+7. Design paid retry independently of the transient request lifecycle; current sessionStorage alone cannot guarantee recovery after tab closure.
+8. Update privacy copy before transmitting answer content to the backend.
+9. Keep financial records in PostgreSQL; do not persist answer text or PDF bytes in financial tables.
+10. Verify GitHub Pages path, CORS, API origin, TLS and environment-specific URLs during implementation/deployment planning.
+
+## 9. Known gaps and limitations of this audit
+
+- The repository's README, package manifest, frontend entry points, main app, question bank, styles, HTML and Vite config were inspected directly from `main`.
+- The exact GitHub Actions workflow filename was not established; guessed common filenames were not found. A full tree listing is still required when repository tooling exposes it.
+- No backend or database files were found through the inspected root/application manifests. The README explicitly states none exists.
+- No test suite was found in the inspected package manifest; absence across the entire repository has not been asserted without a complete tree listing.
+- Render, Supabase and Razorpay merchant configuration were not accessed and are not assumed to exist.
+
+## 10. Acceptance evidence
+
+- Current frontend-only architecture documented.
+- Browser storage keys and data classes documented.
+- Current customer stages documented.
+- Seven-of-70 question engine and name interpolation documented.
+- Three PDF styles identified.
+- Exact full-PDF bypass paths identified: `downloadPdf()` and `shareLetter()`.
+- Keep/modify/remove/replace migration matrix produced.
+- Deployment and test gaps labelled with evidence limitations.
+- No application code, database, migration or production configuration changed.
+
+## 11. Dependencies and next actions
+
+- UI/UX: align partial-preview boundary and paid retry journey.
+- Payments: define verified captured-payment event and entitlement timing.
+- Security: review browser persistence, signed order capability, temporary content storage, analytics and cache policy.
+- Orchestra/owner: confirm preview boundary, production domain, support contact and transient recovery retention.
+- Squad 1: continue BE-002 through BE-009 using this audit as the current-state baseline.
