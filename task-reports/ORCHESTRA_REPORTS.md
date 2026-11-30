@@ -111,3 +111,49 @@ Copy for every programme update:
 1. Confirm whether `VISION.md` is the approved product baseline.
 2. Review the open decisions after squad handoffs; do not decide technical trade-offs without their evidence.
 3. Explicitly authorize implementation only after Orchestra presents the reconciled architecture.
+
+
+# 2026-11-30 — Owner confirmation and execution plan (Version 1.1)
+
+## Owner direction
+The owner confirmed VISION.md is ready and requested the Orchestra planning package, squad assignments and reporting process. Orchestra treats the vision as the approved planning direction; the original VISION.md status line is left unchanged.
+
+## Orchestra task status
+
+| Task ID | Work | Status | Evidence |
+|---|---|---|---|
+| ORC-001 | Read VISION.md end-to-end: product, business, architecture, privacy, referral, payment, PDF, security, tests and pilot | DONE | Main-branch VISION.md reviewed in sequential line-range reads |
+| ORC-002 | Inspect README and compare current product with vision | DONE | README confirms React/Vite, client-side jsPDF, browser storage, no backend/database/auth |
+| ORC-003 | Assign all four squads and stable task IDs | DONE | Four squad briefs updated |
+| ORC-004 | Define delivery stages and cross-squad dependencies | DONE | orchestra/ORCHESTRA.md §15.1 |
+| ORC-005 | Define report cadence, evidence and completion criteria | DONE | Orchestra plan and four report registers |
+| ORC-006 | Prepare common squad start prompt | DONE | Supplied in current conversation |
+| ORC-007 | Review/reconcile four architecture handoffs | NOT STARTED | Awaiting owner instruction to start squads |
+| ORC-008 | Publish integrated architecture and owner decision pack | NOT STARTED | Depends on four handoffs |
+
+## Current programme state
+- Vision review: COMPLETE.
+- Orchestra planning package: COMPLETE.
+- Squad work packages: READY / ASSIGNED.
+- Squad architecture execution: NOT STARTED — awaiting owner start instruction.
+- Application implementation: NOT AUTHORIZED.
+- Live payment/production deployment: NOT AUTHORIZED.
+
+## Master sequence
+1. Owner sends common prompt to all four squad discussions.
+2. Squads complete their assigned architecture handoffs in parallel and update their report file after every task.
+3. Each squad submits a consolidated handoff.
+4. Orchestra checks evidence and reconciles API/data/payment/security/UI contracts.
+5. Orchestra presents ADRs, open questions and integrated architecture to owner.
+6. Owner authorizes implementation.
+7. Implementation follows the phased plan in orchestra/ORCHESTRA.md.
+8. Integrated tests, security review, owner release approval and controlled pilot.
+
+## Critical migration gap
+README documents a frontend-only React/Vite app with jsPDF and no backend/database/auth. VISION requires server-side payment verification, persistent financial records, paid entitlement, backend PDF generation and affiliate commissions. The migration must explicitly disable/replace the client-side full-PDF bypass.
+
+## Owner decisions after squad analysis
+See the decision queue in orchestra/ORCHESTRA.md. Do not guess hosting readiness, Razorpay fees/merchant approval, preview boundary, admin authentication, referral storage/consent, PDF recovery, refunds, commission payout rules or legal/tax requirements.
+
+## Next action
+Owner: send the common squad prompt to all four squad discussions. Squad leads: begin only the architecture handoff in their own orchestra brief. No application code until Orchestra reconciles the handoffs and owner explicitly authorizes implementation.
