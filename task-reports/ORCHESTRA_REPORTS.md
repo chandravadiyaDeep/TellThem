@@ -157,3 +157,66 @@ See the decision queue in orchestra/ORCHESTRA.md. Do not guess hosting readiness
 
 ## Next action
 Owner: send the common squad prompt to all four squad discussions. Squad leads: begin only the architecture handoff in their own orchestra brief. No application code until Orchestra reconciles the handoffs and owner explicitly authorizes implementation.
+
+
+# 2026-11-30 — Four squad handoffs received; Orchestra reconciliation started (Version 1.2)
+
+## Squad submission intake
+All four assigned architecture squads have submitted an open pull request against `main`. Orchestra has verified the PR metadata and changed-file lists. None has been merged.
+
+| Squad | Task scope | PR | Branch | Intake status |
+|---|---|---|---|---|
+| Backend + Database | BE-001..BE-009 | [#5](https://github.com/chandravadiyaDeep/TellThem/pull/5) | `squad/backend-architecture` | RECEIVED — review in progress |
+| UI/UX | UI-001..UI-009 | [#4](https://github.com/chandravadiyaDeep/TellThem/pull/4) | `squad/uiux-architecture` | RECEIVED — review in progress |
+| Payments | PAY-001..PAY-010 | [#2](https://github.com/chandravadiyaDeep/TellThem/pull/2) | `squad/payments-architecture` | RECEIVED — review in progress |
+| Security | SEC-001..SEC-010 | [#3](https://github.com/chandravadiyaDeep/TellThem/pull/3) | `squad/security-architecture` | RECEIVED — review in progress |
+
+## Verified submission scope
+- Backend PR adds BE-001..BE-009 architecture specifications, consolidated handoff and report update.
+- UI/UX PR adds the UI architecture specification and report update.
+- Payments PR adds payment architecture, Razorpay merchant-readiness checklist and report update.
+- Security PR adds the security architecture/threat model and report update.
+- All four PR descriptions explicitly state documentation-only scope. No application code, migrations, production configuration, live transactions or deployment are claimed.
+
+## Orchestra task status update
+| Task ID | Work | Previous | Current | Evidence |
+|---|---|---|---|---|
+| ORC-007 | Receive and inspect all four squad handoffs | NOT STARTED | IN PROGRESS | PR #2, #3, #4, #5; changed-file lists and architecture documents inspected |
+| ORC-008 | Reconcile cross-squad API, data, payment, entitlement, referral, PDF and security contracts | NOT STARTED | IN PROGRESS | Initial contract comparison underway; issues below |
+| ORC-009 | Publish integrated architecture and owner decision pack | NOT STARTED | NOT STARTED | Depends on ORC-008 completion |
+
+## Initial cross-squad reconciliation findings — not final decisions
+1. **Paid PDF bypass:** UI, Backend and Security agree the existing browser-side jsPDF full export/share path must be removed from the paid flow. This is a mandatory release gate.
+2. **Price and commission:** All squads preserve INR 1,000 paise gross price and 350 paise / 35% gross commission. TellThem remainder is 650 paise before gateway fees, taxes, refunds and operating costs.
+3. **Payment truth:** Backend, Payments and Security agree browser callbacks are not payment truth; provider-verified captured status and idempotent webhook processing must converge before entitlement.
+4. **API contract:** Backend defines the canonical public prefix `/api/v1` and routes such as `POST /api/v1/orders`, `POST /api/v1/payments/verify`, and `POST /api/v1/webhooks/razorpay`. Payments diagrams also use abbreviated `/v1/orders` and `/payments/verify` forms. Orchestra must normalize these as one canonical route set and ensure no semantic mismatch.
+5. **State vocabulary:** Backend separates order, payment attempt, entitlement, commission, refund, payout and webhook states. Payments also defines provider-specific payment/refund/dispute states. A single cross-squad enum/mapping table is still required; do not collapse these aggregates into one status.
+6. **Anonymous recovery and transient content:** Backend proposes browser-local IndexedDB plus an encrypted server-side temporary content store with a proposed 24-hour TTL. Security requires no permanent answer/PDF storage and explicit encryption, access, deletion and logging controls. Owner/Security approval and a truthful recovery limitation remain open.
+7. **Referral token transport:** Backend proposes a signed opaque token and prefers an HttpOnly cookie on a same-site custom domain. Security and Backend both flag GitHub Pages-to-default-Render cross-site cookie reliability. Production domain and approved fallback must be decided before implementation.
+8. **Preview/editing:** UI proposes a partial preview (first two Q&A pairs as a candidate) and removing full-letter preview. Exact boundary remains owner-open. UI also changes full-letter editing to answer editing before preview; Backend requires a single canonical composition/fingerprint contract.
+9. **Razorpay readiness:** Payments marks PAY-001 BLOCKED pending owner merchant/KYC/product approval, account access, actual pricing and settlement evidence. Public pricing research is not merchant confirmation.
+10. **Security status:** Security's DONE statuses mean architecture documentation only. No runtime, RLS, penetration, backend, webhook sandbox or production security tests have been executed. No security sign-off exists.
+
+## Owner decisions preserved as OPEN
+- Preview boundary and whether any full-letter edit override is allowed.
+- Production frontend/API domain and cookie/consent transport.
+- Anonymous order/content recovery model, temporary store provider and TTL.
+- Admin identity provider, MFA and role assignment.
+- Razorpay merchant onboarding, actual fee schedule and settlement evidence.
+- Refund/partial-refund/chargeback policy and commission reversal/recovery.
+- Commission hold, minimum, payout cadence and payout rail.
+- Retention, legal/privacy/GST/accounting review, support and incident ownership.
+
+## Current gate
+- Squad architecture submissions: RECEIVED.
+- Orchestra review: IN PROGRESS.
+- PR merge: NOT AUTHORIZED pending full review and owner gate.
+- Application implementation: NOT AUTHORIZED.
+- Live payments/production deployment: NOT AUTHORIZED.
+
+## Next Orchestra actions
+1. Complete detailed per-document review and validate all assigned task IDs/report evidence.
+2. Build canonical API, entity/state, event, idempotency and trust-boundary matrices.
+3. Resolve contradictions or return targeted changes to squads through PR reviews.
+4. Publish integrated architecture and owner decision pack.
+5. Obtain owner approval before any architecture merge or implementation phase as required by governance.
