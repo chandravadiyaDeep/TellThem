@@ -358,3 +358,19 @@ All submissions target `main`; all are open and unmerged. Changed-file inspectio
 - Do not merge the architecture submissions or authorize implementation/live payments/deployment until the required review and owner approval gates are satisfied.
 
 Programme status: squad handoffs RECEIVED; Orchestra reconciliation IN PROGRESS; implementation NOT AUTHORIZED.
+
+
+## 15.3 INTEGRATED ARCHITECTURE REVIEW — 2026-11-30
+
+The owner delegated the architecture approval decision to Orchestra. Orchestra inspected all four squad PRs and the task reports/specifications. GitHub would not accept formal APPROVE reviews because the connected identity authored the PRs; substantive Orchestra review comments were recorded instead. Under the owner's explicit delegation, all four documentation-only PRs were accepted and squash-merged:
+
+- Backend + Database PR #5 — `05e0c01889a6b7c3c2fd234084d07af54228b6a6`
+- Payments PR #2 — `8ab5652c957bf7c1a75ff71ec51fa0f9151774bc`
+- Security PR #3 — `098b75a0d327f16d632b11bb917d664a896ebf10`
+- UI/UX PR #4 — `8ed4b3d56fe744aa4b3dcf082bd9c381a7dd86d9`
+
+Canonical integrated design baseline: `docs/architecture/INTEGRATED_ARCHITECTURE.md`.
+
+Acceptance is for architecture documentation only. Open product/operational decisions are explicitly listed in the integrated document. Squad DONE statuses do not constitute implementation evidence or test execution. No code, migration, live payment, production configuration or deployment was authorized or merged.
+
+Programme status: squad architecture handoffs ACCEPTED AND MERGED; integrated architecture PUBLISHED; owner decision closure NEXT; implementation NOT AUTHORIZED.
