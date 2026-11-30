@@ -15,7 +15,10 @@
 | SEC-004 | Transient content/privacy controls | DONE | security/SECURITY_ARCHITECTURE.md §4 | Documented; implementation verification remains outstanding. |
 | SEC-005 | Auth, authorization and RLS | DONE | security/SECURITY_ARCHITECTURE.md §5 | Documented; implementation verification remains outstanding. |
 | SEC-006 | API/browser/deployment security | DONE | security/SECURITY_ARCHITECTURE.md §6 | Documented; implementation verification remains outstanding. |
-| SEC-007 | Payment/webhook threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
+| SEC-007 | Payment/webhook threats | DONE | security/SECURITY_ARCHITECTURE.md §7 | Documented; implementation verification remains outstanding. |
+| SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
+| SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
+| SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |t/webhook threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
 | SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
 | SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
 | SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. | STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
@@ -176,4 +179,19 @@ Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's 
 - **Dependencies on other squads:** Backend deployment and endpoint inventory; UI domain; Orchestra domain/hosting decision.
 - **Risks and unresolved issues:** GitHub Pages-to-Render cross-site cookies may be blocked; CSP allowlist depends on payment and external assets.
 - **Next actions:** Orchestra confirm domains; Backend implement baseline after authorization; UI inventory third-party scripts.
+- **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — SEC-007 completed (architecture documentation)
+
+- **Task ID:** SEC-007
+- **Task description:** Payment and webhook attack analysis
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Specified fixed INR 1,000 paise amount, order/payment binding, server verification, raw-body HMAC, event uniqueness, out-of-order handling, idempotent commission and refund/chargeback adjustments.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-007 section mapping in the task traceability table).
+- **Technical decisions and rationale:** Browser callback advisory only; verify signature and provider state; use x-razorpay-event-id uniqueness; one commission per eligible order; money in integer paise.
+- **Tests / verification evidence:** Reviewed official Razorpay webhook guidance for raw-body signature, duplicate event ID and event-order caveat. No sandbox tests run.
+- **Dependencies on other squads:** Payments owns provider lifecycle/signature/event contract; Backend owns transactional persistence; Security independently retests.
+- **Risks and unresolved issues:** Exact capture semantics, refund/dispute events and secret rotation procedure need Payments specification.
+- **Next actions:** Payments deliver state machine and sandbox matrix; Backend align DB idempotency; later run negative tests.
 - **Security sign-off issued?:** NO.
