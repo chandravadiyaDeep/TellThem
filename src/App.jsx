@@ -179,6 +179,15 @@ export default function App() {
     pdf.setFont("times","normal");
     pdf.setFontSize(12);
     pdf.text(pdf.splitTextToSize(letter, 165), 22, 25);
+    pdf.setFont("times","normal");
+    pdf.setFontSize(12);
+    const wrapped = pdf.splitTextToSize(letter, 165);
+    let y = 25;
+    for (const line of wrapped) {
+      if (y > 270) { pdf.addPage(); y = 24; }
+      pdf.text(line, 22, y);
+      y += 6;
+    }
     const blob = pdf.output("blob");
     const file = new File([blob], "tellthem-letter.pdf", { type:"application/pdf" });
     if (navigator.canShare?.({ files:[file] })) {
