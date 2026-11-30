@@ -13,9 +13,12 @@
 | SEC-002 | Threat model | DONE | security/SECURITY_ARCHITECTURE.md §2 | Documented; implementation verification remains outstanding. |
 | SEC-003 | Data classification | DONE | security/SECURITY_ARCHITECTURE.md §3 | Documented; implementation verification remains outstanding. |
 | SEC-004 | Transient content/privacy controls | DONE | security/SECURITY_ARCHITECTURE.md §4 | Documented; implementation verification remains outstanding. |
-| SEC-005 | Auth, authorization and RLS | NOT STARTED | security/SECURITY_ARCHITECTURE.md §5 | Awaiting sequential execution. |
+| SEC-005 | Auth, authorization and RLS | DONE | security/SECURITY_ARCHITECTURE.md §5 | Documented; implementation verification remains outstanding. |
 | SEC-006 | API/browser/deployment security | NOT STARTED | security/SECURITY_ARCHITECTURE.md §6 | Awaiting sequential execution. |
 | SEC-007 | Payment/webhook threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
+| SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
+| SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
+| SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |URITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
 | SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
 | SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
 | SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |7 | Awaiting sequential execution. |
@@ -140,4 +143,19 @@ Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's 
 - **Dependencies on other squads:** Backend PDF worker/logging; UI privacy copy/storage; analytics vendor configuration; owner/legal notice approval.
 - **Risks and unresolved issues:** Temporary filesystem/container snapshots and third-party telemetry require deployment-level validation.
 - **Next actions:** Backend demonstrate disposal; UI update notice; security run synthetic-content log/analytics scan after implementation.
+- **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — SEC-005 completed (architecture documentation)
+
+- **Task ID:** SEC-005
+- **Task description:** Authentication, authorization, roles and RLS
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Defined anonymous customer order capability, creator/admin auth, role matrix, endpoint authorization, RLS/grant requirements, privileged function rules and negative access tests.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-005 section mapping in the task traceability table).
+- **Technical decisions and rationale:** No customer account required; creators are authenticated; admin MFA/RBAC; no frontend financial-table access; RLS plus grants; service-role key backend-only.
+- **Tests / verification evidence:** Architecture-level policy matrix only. No RLS policies created or database tests run, consistent with architecture-only scope.
+- **Dependencies on other squads:** Backend schema and identity model; owner selects admin IdP and anonymous recovery; Payments defines privileged event writers.
+- **Risks and unresolved issues:** No-account recovery and least-privilege backend DB role need cross-squad design.
+- **Next actions:** Backend supply schema/grants and endpoint scopes; Orchestra decide recovery/IdP; Security review policies later.
 - **Security sign-off issued?:** NO.
