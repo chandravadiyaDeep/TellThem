@@ -98,3 +98,17 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Production domain, Render/Supabase plans/regions, DB role and pooler, monitoring provider, RPO/RTO, admin identity and optional encrypted TTL store remain OPEN.
 - **Next actions:** BE-003 schema/ERD; BE-004 API; BE-005 state/transaction contract. No implementation started.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — BE-003 ERD and schema proposal (Version 1.4)
+- **Task ID:** BE-003
+- **Task description:** Define the relational model, data dictionary, financial constraints, indexes, RLS requirements, retention and migration strategy.
+- **Status:** DONE — schema proposal pending Orchestra, Payments and Security review.
+- **Work completed:** Produced ERD and data dictionary for affiliates, referral attributions, orders, payment attempts, fulfilment entitlements, commissions, append-only commission ledger, refunds, payouts, payout items, webhook events and admin audit logs. Specified integer paise, INR, UUIDs, UTC timestamps, uniqueness, foreign keys, indexes, access/retention matrix, RLS boundaries and migration strategy.
+- **Deliverable file paths:** `docs/architecture/backend/BE-003_DATABASE_SCHEMA.md`
+- **Technical decisions and rationale:** Keep the eight VISION core entities and add supporting records needed for paid entitlement, immutable compensating ledger, payout allocation and refund traceability. Use unique order_id for commission and unique provider/event references for replay safety. No answer text or PDF bytes in persistent business tables. Supabase CLI SQL migrations proposed as the single future migration authority.
+- **Tests or verification evidence:** Schema consistency review against VISION sections 7, 8 and 14 and the Squad 1/3/4 assignments. ERD and constraint checklist reviewed as documentation; no SQL executed and no database provisioned.
+- **Dependencies on other squads:** Payments must confirm payment/refund fields and state vocabulary; Security must approve RLS/runtime role/auth mapping and data retention; UI/UX must consume public identifier/entitlement contract.
+- **Risks and unresolved issues:** Affiliate vs influencer naming; optional supporting tables; admin auth FK; Supabase service-role vs restricted runtime role; partial refunds and post-payout recovery; payout allocation model; retention durations; migration authority all require review/owner decisions.
+- **Next actions:** BE-004 API contracts; BE-005 transaction/state model; BE-006 attribution and BE-007 fulfilment detail. No implementation started.
+- **Implementation started?:** NO.
