@@ -70,3 +70,17 @@ Architecture handoff tasks are BE-001 through BE-009 in orchestra/BACKEND_DATABA
 After every task completion or blocker, append a dated entry with task ID, status, deliverable path, evidence, affected interfaces, dependencies, decisions required and next action. Submit a consolidated handoff after all assigned tasks are addressed.
 
 Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's common squad start prompt, then begin BE-001. Do not write code, create migrations or change deployment configuration during this architecture handoff.
+
+
+### 2026-11-30 — BE-001 current-state repository audit (Version 1.2)
+- **Task ID:** BE-001
+- **Task description:** Inspect the current repository and document frontend-only architecture, browser storage, routes/stages, question bank, PDF generation, deployment evidence and the paid-PDF bypass.
+- **Status:** DONE
+- **Work completed:** Inspected README.md, package.json, src/main.jsx, src/App.jsx, src/data/questions.json, src/styles.css, index.html and vite.config.js from main. Documented current customer stages, seven-of-70 prompt selection, recipient interpolation, sessionStorage/localStorage behaviour, GoatCounter, three PDF themes, and the direct jsPDF download/share paths. Added a keep/modify/remove/replace matrix and migration implications.
+- **Deliverable file paths:** `docs/architecture/backend/BE-001_CURRENT_STATE_AUDIT.md`
+- **Technical decisions and rationale:** Preserve reusable frontend/question/theme assets; remove the browser-side full-PDF path from the paid journey because it bypasses payment; keep financial state server-side; do not claim exact deployment workflow details without a verified file path.
+- **Tests or verification evidence:** GitHub main-branch file reads completed for all listed files. No application tests run because this is a documentation-only architecture task. The exact Actions workflow filename remains unverified.
+- **Dependencies on other squads:** UI/UX preview and retry design; Payments verified-capture contract; Security browser storage, privacy, entitlement and cache review.
+- **Risks and unresolved issues:** Current full-PDF bypass; sessionStorage cannot by itself support recovery after tab closure; privacy page currently describes browser-only processing; exact workflow file and repository-wide test inventory require a full tree listing.
+- **Next actions:** BE-002 target architecture; continue BE-003..BE-009. No implementation started.
+- **Implementation started?:** NO.
