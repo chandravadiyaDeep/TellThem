@@ -10,13 +10,15 @@
 | Task ID | Assigned work | Status | Evidence | Blocker / next action |
 |---|---|---|---|---|
 | SEC-001 | System/data-flow/trust-boundary diagrams | DONE | security/SECURITY_ARCHITECTURE.md §1 | Documented; implementation verification remains outstanding. |
-| SEC-002 | Threat model | NOT STARTED | security/SECURITY_ARCHITECTURE.md §2 | Awaiting sequential execution. |
+| SEC-002 | Threat model | DONE | security/SECURITY_ARCHITECTURE.md §2 | Documented; implementation verification remains outstanding. |
 | SEC-003 | Data classification | NOT STARTED | security/SECURITY_ARCHITECTURE.md §3 | Awaiting sequential execution. |
 | SEC-004 | Transient content/privacy controls | NOT STARTED | security/SECURITY_ARCHITECTURE.md §4 | Awaiting sequential execution. |
 | SEC-005 | Auth, authorization and RLS | NOT STARTED | security/SECURITY_ARCHITECTURE.md §5 | Awaiting sequential execution. |
 | SEC-006 | API/browser/deployment security | NOT STARTED | security/SECURITY_ARCHITECTURE.md §6 | Awaiting sequential execution. |
 | SEC-007 | Payment/webhook threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
 | SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
+| SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
+| SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. | | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
 | SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
 | SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |
 
@@ -87,4 +89,19 @@ Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's 
 - **Dependencies on other squads:** Backend for API/schema; Payments for payment sequence; UI/UX for browser journey; Orchestra for final domains.
 - **Risks and unresolved issues:** Current app is frontend-only; domain topology and anonymous recovery remain open.
 - **Next actions:** Orchestra reconcile trust boundaries; Backend/UI/Payments align contracts.
+- **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — SEC-002 completed (architecture documentation)
+
+- **Task ID:** SEC-002
+- **Task description:** Threat model
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Defined attacker profiles/capabilities and 30 threats covering payment, webhook, referral, IDOR, database, secrets, admin, privacy, PDF, XSS/CSRF, analytics and availability.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-002 section mapping in the task traceability table).
+- **Technical decisions and rationale:** Use P0/P1/P2/P3 severity labels; treat frontend and all client-supplied values as attacker-controlled; UUIDs are not authorization.
+- **Tests / verification evidence:** Threat-model review against VISION flows and current source; no exploit testing executed.
+- **Dependencies on other squads:** All squads; detailed scenarios depend on Backend/Payments contracts.
+- **Risks and unresolved issues:** Likelihood and residual ratings are qualitative until implementation and pilot telemetry.
+- **Next actions:** Orchestra accept risk taxonomy; squads map controls to actual endpoints and records.
 - **Security sign-off issued?:** NO.
