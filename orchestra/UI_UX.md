@@ -82,3 +82,31 @@ Design the complete responsive customer, creator and admin experience for TellTh
 
 ## Handoff status
 **Required:** submit `task-reports/UI_UX_REPORTS.md` with task IDs, status, evidence, blockers, decisions requested and next actions. No frontend implementation during architecture lock.
+
+
+# Execution Plan Addendum — Owner-controlled start
+Planning version 1.1 · 2026-11-30  
+State: ASSIGNED / READY — awaiting owner start instruction. Architecture handoff only; no frontend implementation.
+
+## Ordered work
+1. UI-001: Audit actual frontend routes, components, styles, responsive layouts, question engine, themes, PDF and tests.
+2. UI-002: Map existing flow to V1 and identify every direct client-side full-PDF download/share path that could bypass payment. Recommend keep/modify/remove/replace.
+3. UI-003: Map direct and referral entry journeys through paid PDF recovery.
+4. UI-004: Specify exactly seven questions, recipient-name personalisation, progress, navigation, editing, unanswered prompts and validation.
+5. UI-005: Propose partial-preview boundary and transparent ₹10 unlock disclosure. First two Q&A pairs are a proposal in VISION, not locked until owner approval.
+6. UI-006: Define checkout integration, pending/failure/cancel and status refresh against Payments' state machine.
+7. UI-007: Define recovery after refresh, tab close, network loss or delayed webhook without requiring a customer account.
+8. UI-008: Define minimum admin/creator pilot screens. Admin-generated creator statements are acceptable; do not build a self-serve marketplace.
+9. UI-009: Produce sitemap, wireframes, responsive/visual system, accessibility checklist, privacy-safe analytics schema and UI test plan.
+
+## Required deliverables
+Existing UI audit and reuse/removal matrix; sitemap and direct/referral journeys; screen inventory/wireframes; question/state/validation matrix; preview/paywall proposal; checkout/payment/download/recovery diagrams; API integration matrix; minimum creator/admin pilot scope; responsive/accessibility standards; analytics event schema excluding names/answers/PDF text; UI test matrix; risks and owner decisions.
+
+## Dependencies
+UI-001 precedes redesign. UI-003/UI-004 can run in parallel. UI-005 requires owner decision. UI-006 depends on Payments. UI-007 depends on Backend entitlement/recovery and Security. UI-008 must remain within V1. UI-009 consolidates the handoff.
+
+## Reporting
+Update task-reports/UI_UX_REPORTS.md after each task or blocker. Final handoff lists UI-001..UI-009 and links repository/design evidence.
+
+## Stop conditions
+Do not add deferred features, customer accounts, expose letter content in analytics or creator/admin reports, or preserve a client-side full-PDF bypass. Escalate unclear preview, refund, privacy or brand decisions. No implementation until Orchestra reconciliation and owner authorization.
