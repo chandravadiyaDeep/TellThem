@@ -6,33 +6,33 @@
 
 ## Current programme snapshot
 
-- Phase: ARCHITECTURE LOCK.
+- Phase: ARCHITECTURE LOCK — ORCHESTRA RECONCILIATION.
 - Implementation authorization: NOT GRANTED.
-- Owner approval of final architecture: PENDING.
-- Squad architecture handoffs: PENDING.
-- Shared API/database/payment/security contracts: PENDING.
+- Owner approval of integrated architecture: PENDING.
+- Squad architecture handoffs: ALL FOUR RECEIVED (PRs #2–#5; open and unmerged).
+- Shared API/database/payment/security contracts: RECONCILIATION IN PROGRESS.
 - Current repository mismatch: README describes frontend-only jsPDF and no backend/database; VISION requires paid backend fulfilment and verified payment.
-- Documentation branch: `docs/orchestra-governance`.
+- Latest governance updates: main; squad architecture work remains isolated on four PR branches.
 
 ## Squad status
 
 | Squad | Required report | Status | Latest report date | Orchestra reviewer |
 |---|---|---|---|---|
-| Backend + Database | BACKEND_DATABASE_REPORTS.md | NOT RECEIVED | — | — |
-| UI/UX | UI_UX_REPORTS.md | NOT RECEIVED | — | — |
-| Payments | PAYMENTS_REPORTS.md | NOT RECEIVED | — | — |
-| Security | SECURITY_REPORTS.md | NOT RECEIVED | — | — |
+| Backend + Database | BACKEND_DATABASE_REPORTS.md | RECEIVED — REVIEW IN PROGRESS | 2026-11-30 | Orchestra |
+| UI/UX | UI_UX_REPORTS.md | RECEIVED — REVIEW IN PROGRESS | 2026-11-30 | Orchestra |
+| Payments | PAYMENTS_REPORTS.md | RECEIVED — REVIEW IN PROGRESS | 2026-11-30 | Orchestra |
+| Security | SECURITY_REPORTS.md | RECEIVED — REVIEW IN PROGRESS | 2026-11-30 | Orchestra |
 
 ## Master task register
 
 | Task ID | Work | Owner | Status | Evidence / report |
 |---|---|---|---|---|
-| ORC-001 | Confirm vision baseline and conflicts | Orchestra | IN PROGRESS | VISION.md inspected |
-| BE-001..009 | Backend architecture handoff | Backend + Database | NOT STARTED | Pending |
-| UI-001..009 | UI/UX architecture handoff | UI/UX | NOT STARTED | Pending |
-| PAY-001..010 | Payments architecture handoff | Payments | NOT STARTED | Pending |
-| SEC-001..010 | Security architecture handoff | Security | NOT STARTED | Pending |
-| ORC-002 | Reconcile squad handoffs | Orchestra | BLOCKED | Awaiting four reports |
+| ORC-001 | Confirm vision baseline and conflicts | Orchestra | DONE | VISION.md inspected and planning baseline confirmed |
+| BE-001..009 | Backend architecture handoff | Backend + Database | SUBMITTED — REVIEW IN PROGRESS | PR #5 and task report |
+| UI-001..009 | UI/UX architecture handoff | UI/UX | SUBMITTED — REVIEW IN PROGRESS | PR #4 and task report |
+| PAY-001..010 | Payments architecture handoff | Payments | SUBMITTED — REVIEW IN PROGRESS | PR #2 and task report; PAY-001 BLOCKED, PAY-008/009 PROPOSED |
+| SEC-001..010 | Security architecture handoff | Security | SUBMITTED — REVIEW IN PROGRESS | PR #3 and task report; architecture-only status |
+| ORC-002 | Reconcile squad handoffs | Orchestra | IN PROGRESS | PR #2–#5; cross-squad contract review |
 | ORC-003 | Owner architecture approval pack | Orchestra | NOT STARTED | Awaiting reconciliation |
 
 ## Decision register
