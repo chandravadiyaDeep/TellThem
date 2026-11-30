@@ -84,3 +84,17 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Risks and unresolved issues:** Current full-PDF bypass; sessionStorage cannot by itself support recovery after tab closure; privacy page currently describes browser-only processing; exact workflow file and repository-wide test inventory require a full tree listing.
 - **Next actions:** BE-002 target architecture; continue BE-003..BE-009. No implementation started.
 - **Implementation started?:** NO.
+
+
+### 2026-11-30 — BE-002 backend architecture and deployment topology (Version 1.3)
+- **Task ID:** BE-002
+- **Task description:** Define FastAPI component boundaries and proposed Render/Supabase deployment topology.
+- **Status:** DONE — proposed architecture; pending Orchestra reconciliation.
+- **Work completed:** Defined modular-monolith rationale, module ownership/layering, system-context and component diagrams, deployment topology, environment separation, network requirements, health/readiness, graceful operation, configuration inventory and operational constraints.
+- **Deliverable file paths:** `docs/architecture/backend/BE-002_BACKEND_ARCHITECTURE.md`
+- **Technical decisions and rationale:** Keep V1 modular monolith for transactional simplicity; preserve React/Vite on GitHub Pages as existing deployment; Render and Supabase remain proposed, not verified as provisioned; isolate provider-specific Razorpay work behind Squad 3 adapter; use stateless backend instances.
+- **Tests or verification evidence:** Cross-checked against VISION sections 6, 12 and 13, README, package.json and Squad 2/3/4 assignment contracts. Documentation/diagram review only; no infrastructure provisioned.
+- **Dependencies on other squads:** Payments normalized provider events and canonical states; UI/UX preview and recovery requirements; Security RLS, token/cookie, CORS/CSRF and temporary-content review.
+- **Risks and unresolved issues:** Production domain, Render/Supabase plans/regions, DB role and pooler, monitoring provider, RPO/RTO, admin identity and optional encrypted TTL store remain OPEN.
+- **Next actions:** BE-003 schema/ERD; BE-004 API; BE-005 state/transaction contract. No implementation started.
+- **Implementation started?:** NO.
