@@ -149,7 +149,7 @@ The original report initialized SEC-001 through SEC-010 as NOT STARTED and instr
 - **Task IDs:** SEC-001 through SEC-010 — all architecture documentation tasks DONE.
 - **Deliverable:** security/SECURITY_ARCHITECTURE.md.
 - **Branch:** squad/security-architecture.
-- **PR:** To be opened after final verification.
+- **PR:** #3 — https://github.com/chandravadiyaDeep/TellThem/pull/3 (OPEN; not merged).
 - **Implementation status:** NOT AUTHORIZED / NOT PERFORMED.
 - **Verification status:** Architecture and source inspection only; no runtime, backend, database, Razorpay sandbox, RLS or penetration tests executed.
 - **Critical finding:** Current src/App.jsx creates, downloads and shares the full PDF client-side without payment. Paid V1 must remove this path and implement server-side verified entitlement before pilot.
