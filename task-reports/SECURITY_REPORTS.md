@@ -9,16 +9,16 @@
 
 | Task ID | Assigned work | Status | Evidence | Blocker / next action |
 |---|---|---|---|---|
-| SEC-001 | System/data-flow/trust-boundary diagrams | NOT STARTED | — | Review VISION and current repository |
-| SEC-002 | Threat model | NOT STARTED | — | Include customer, creator, admin, payment, PDF |
-| SEC-003 | Data classification | NOT STARTED | — | Map sensitive and financial data |
-| SEC-004 | Transient content/privacy controls | NOT STARTED | — | Define logs/cache/temp disposal |
-| SEC-005 | Auth, authorization and RLS | NOT STARTED | — | Coordinate Backend |
-| SEC-006 | API/browser/deployment security | NOT STARTED | — | Define baseline controls |
-| SEC-007 | Payment/webhook threats | NOT STARTED | — | Coordinate Payments |
-| SEC-008 | Referral abuse threats | NOT STARTED | — | Preserve attribution rules |
-| SEC-009 | PDF entitlement/delivery threats | NOT STARTED | — | Address current client PDF bypass |
-| SEC-010 | Security test matrix/release gate | NOT STARTED | — | Define evidence and severity |
+| SEC-001 | System/data-flow/trust-boundary diagrams | DONE | security/SECURITY_ARCHITECTURE.md §1 | Documented; implementation verification remains outstanding. |
+| SEC-002 | Threat model | NOT STARTED | security/SECURITY_ARCHITECTURE.md §2 | Awaiting sequential execution. |
+| SEC-003 | Data classification | NOT STARTED | security/SECURITY_ARCHITECTURE.md §3 | Awaiting sequential execution. |
+| SEC-004 | Transient content/privacy controls | NOT STARTED | security/SECURITY_ARCHITECTURE.md §4 | Awaiting sequential execution. |
+| SEC-005 | Auth, authorization and RLS | NOT STARTED | security/SECURITY_ARCHITECTURE.md §5 | Awaiting sequential execution. |
+| SEC-006 | API/browser/deployment security | NOT STARTED | security/SECURITY_ARCHITECTURE.md §6 | Awaiting sequential execution. |
+| SEC-007 | Payment/webhook threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
+| SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
+| SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
+| SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |
 
 ## Required first handoff
 - System context/data-flow/trust-boundary diagrams.
@@ -73,3 +73,18 @@ Architecture handoff tasks are SEC-001 through SEC-010 in orchestra/SECURITY.md:
 After every task completion or finding, append a dated entry with task ID, status, evidence, severity, affected squads, mitigation/residual risk, owner decisions and next action. Submit a consolidated handoff after all tasks are addressed.
 
 Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's common squad start prompt, then begin SEC-001. Do not issue security sign-off before implemented controls have been tested.
+
+
+## 2026-11-30 — SEC-001 completed (architecture documentation)
+
+- **Task ID:** SEC-001
+- **Task description:** System context, current-state inspection and trust boundaries
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Read VISION.md, ORCHESTRA.md, SECURITY.md and README.md from main; inspected package.json, src/App.jsx, src/main.jsx, index.html, vite.config.js and current UI/privacy behaviour. Added system context, data-flow sequence, trust-boundary table and current-state findings.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-001 section mapping in the task traceability table).
+- **Technical decisions and rationale:** Treat browser as untrusted; FastAPI is the future business authority; PostgreSQL stores business metadata only; Razorpay is external payment authority; PDF fulfilment is transient.
+- **Tests / verification evidence:** Static source inspection only. No runtime or penetration test performed.
+- **Dependencies on other squads:** Backend for API/schema; Payments for payment sequence; UI/UX for browser journey; Orchestra for final domains.
+- **Risks and unresolved issues:** Current app is frontend-only; domain topology and anonymous recovery remain open.
+- **Next actions:** Orchestra reconcile trust boundaries; Backend/UI/Payments align contracts.
+- **Security sign-off issued?:** NO.
