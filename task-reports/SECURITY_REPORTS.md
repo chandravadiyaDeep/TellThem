@@ -12,10 +12,13 @@
 | SEC-001 | System/data-flow/trust-boundary diagrams | DONE | security/SECURITY_ARCHITECTURE.md §1 | Documented; implementation verification remains outstanding. |
 | SEC-002 | Threat model | DONE | security/SECURITY_ARCHITECTURE.md §2 | Documented; implementation verification remains outstanding. |
 | SEC-003 | Data classification | DONE | security/SECURITY_ARCHITECTURE.md §3 | Documented; implementation verification remains outstanding. |
-| SEC-004 | Transient content/privacy controls | NOT STARTED | security/SECURITY_ARCHITECTURE.md §4 | Awaiting sequential execution. |
+| SEC-004 | Transient content/privacy controls | DONE | security/SECURITY_ARCHITECTURE.md §4 | Documented; implementation verification remains outstanding. |
 | SEC-005 | Auth, authorization and RLS | NOT STARTED | security/SECURITY_ARCHITECTURE.md §5 | Awaiting sequential execution. |
 | SEC-006 | API/browser/deployment security | NOT STARTED | security/SECURITY_ARCHITECTURE.md §6 | Awaiting sequential execution. |
 | SEC-007 | Payment/webhook threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §7 | Awaiting sequential execution. |
+| SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
+| SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
+| SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. |7 | Awaiting sequential execution. |
 | SEC-008 | Referral abuse threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §8 | Awaiting sequential execution. |
 | SEC-009 | PDF entitlement/delivery threats | NOT STARTED | security/SECURITY_ARCHITECTURE.md §9 | Awaiting sequential execution. |
 | SEC-010 | Security test matrix/release gate | NOT STARTED | security/SECURITY_ARCHITECTURE.md §10 | Awaiting sequential execution. | execution. |
@@ -122,4 +125,19 @@ Current SEC-001..SEC-010 status: NOT STARTED. Next action: wait for the owner's 
 - **Dependencies on other squads:** Backend schema; Payments financial records; UI analytics/browser storage; owner/legal retention decisions.
 - **Risks and unresolved issues:** Exact statutory/accounting/security retention periods require qualified review.
 - **Next actions:** Backend keep content out of schema; owner approves retention schedule after legal/accounting review.
+- **Security sign-off issued?:** NO.
+
+
+## 2026-11-30 — SEC-004 completed (architecture documentation)
+
+- **Task ID:** SEC-004
+- **Task description:** Transient content, logging, cache and disposal
+- **Status:** DONE — architecture deliverable documented; not implementation-tested.
+- **Work completed:** Specified post-payment content transmission, memory-first PDF generation, bounded temporary disk fallback, cleanup, log allowlist, analytics prohibitions, cache headers and privacy notice changes.
+- **Deliverable file paths:** security/SECURITY_ARCHITECTURE.md (see SEC-004 section mapping in the task traceability table).
+- **Technical decisions and rationale:** No answer/PDF content in logs, APM, analytics, queues, database or public storage; PDF responses use Cache-Control no-store, private.
+- **Tests / verification evidence:** Static inspection confirmed current sessionStorage contains answers and current privacy text claims browser-only processing; no production log/analytics test run.
+- **Dependencies on other squads:** Backend PDF worker/logging; UI privacy copy/storage; analytics vendor configuration; owner/legal notice approval.
+- **Risks and unresolved issues:** Temporary filesystem/container snapshots and third-party telemetry require deployment-level validation.
+- **Next actions:** Backend demonstrate disposal; UI update notice; security run synthetic-content log/analytics scan after implementation.
 - **Security sign-off issued?:** NO.
