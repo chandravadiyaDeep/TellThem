@@ -62,10 +62,10 @@ These are not silently marked complete:
 5. **Order capability:** Held in sessionStorage. Same-tab refresh is supported, but closing the tab loses the retry credential. A same-site secure cookie/custom-domain or independently Security-approved recovery design is required before pilot.
 6. **Razorpay merchant readiness:** No dashboard access, KYC evidence, test keys, sandbox payment or live activation has been verified.
 7. **Refunds:** Full refund is handled; partial refund is recorded as partially refunded and requires manual review until commission/entitlement policy is locked. Chargeback/dispute recovery is not complete.
-8. **Admin and creator UX:** Backend admin API foundation exists; complete admin dashboard and creator portal/report UX are not complete. Creator statements may be manual in the pilot, but admin workflow needs browser-level implementation and tests.
+8. ****Admin and creator UX:** Initial owner-admin console and backend API exist; creator portal/self-service reporting is not implemented. Admin browser E2E tests and role/permission review remain outstanding.
 9. **Rate limits/abuse controls:** Distributed rate limiting, bot controls, anti-abuse review and monitoring remain incomplete.
 10. **Legal/support pages:** Terms, privacy, refund/cancellation, affiliate disclosure, support contact and India-specific tax/legal review remain release blockers.
-11. **Automated evidence:** Unit tests are authored; CI result is pending. No live database, Redis, Razorpay sandbox, browser E2E, concurrency/replay, refund or restore test has run.
+11. **Automated evidence:** GitHub Actions CI passed on commit 4c821bb960b649f5a72e528a6bcb06b00ae0ccf7: frontend production build, Python compileall, FastAPI app import and backend unit tests. No live database, Redis, Razorpay sandbox, browser E2E, concurrency/replay, refund or restore test has run.
 12. **Deployment:** No Render service or production frontend deployment was created. No real `.env` was created. Only `.env.example` exists.
 
 ## 5. Manual configuration deliberately not performed
