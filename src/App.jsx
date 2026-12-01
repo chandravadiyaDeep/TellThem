@@ -4,7 +4,7 @@ import bank from "./data/questions.json";
 const STORAGE_KEY = "tellthem-session-v3";
 const REFERRAL_KEY = "tellthem-referral-token";
 const ORDER_KEY = "tellthem-order-session";
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/$/, "");
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:8000" : "")).replace(/\/$/, "");
 const COUNTER_ENDPOINT = import.meta.env.VITE_GOATCOUNTER_URL || "";
 
 function VisitCounter() {
@@ -61,6 +61,7 @@ function selectQuestions() {
 }
 
 async function api(path, options = {}) {
+  if (!API_BASE) throw new Error("TellThem backend is not configured yet. Please try again later.");
   const response = await fetch(API_BASE + path, {
     ...options,
     headers: { "Content-Type": "application/json", ...(options.headers || {}) }
@@ -95,8 +96,8 @@ export default function App() {
   const [answers, setAnswers] = useState(savedSession?.answers || {});
   const [step, setStep] = useState(savedSession?.step || 0);
   const [stage, setStage] = useState(savedSession?.questions?.length === 7 ? "questions" : "home");
-  const [preview, setPreview] = useState(null);
-  const [previewToken, setPreviewToken] = useState("");
+  const [preview, setPreview] = useState(() => { try { return JSON.parse(sessionStorage.getItem("tellthem-preview") || "null"); } catch { return null; } });
+  const [previewToken, setPreviewToken] = useState(() => sessionStorage.getItem("tellthem-preview-token") || "");
   const [referralToken, setReferralToken] = useState(() => localStorage.getItem(REFERRAL_KEY) || "");
   const [order, setOrder] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem(ORDER_KEY) || "null"); }
@@ -111,6 +112,21 @@ export default function App() {
     () => questions.filter((q) => (answers[q.id] || "").trim()).length,
     [questions, answers]
   );
+
+  useEffect(() => {
+    // Restore a paid entitlement after a same-tab refresh without trusting local UI state.
+    if (!order?.public_order_id || !order?.order_access_token || !API_BASE) return;
+    api("/api/v1/orders/" + encodeURIComponent(order.public_order_id) + "/status", {
+      headers: { "X-Order-Token": order.order_access_token }
+    }).then((status) => {
+      if (status?.can_download) {
+        setPaid(true);
+        setStage("success");
+      } else if (status?.order_status) {
+        setStage("payment");
+      }
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     // Resolve a creator referral once when the landing URL contains ?ref=slug.
@@ -183,6 +199,10 @@ export default function App() {
       });
       setPreview(result.preview);
       setPreviewToken(result.preview_token);
+      sessionStorage.setItem("tellthem-preview", JSON.stringify(result.preview));
+      sessionStorage.setItem("tellthem-preview-token", result.preview_token);
+      setOrder(null);
+      sessionStorage.removeItem(ORDER_KEY);
       setStage("preview");
     } catch (error) {
       setMessage(error.message);
@@ -224,6 +244,7 @@ export default function App() {
       method: "POST",
       headers: { "X-Order-Token": activeOrder.order_access_token },
       body: JSON.stringify({
+        public_order_id: activeOrder.public_order_id,
         razorpay_order_id: result.razorpay_order_id,
         razorpay_payment_id: result.razorpay_payment_id,
         razorpay_signature: result.razorpay_signature
@@ -295,6 +316,8 @@ export default function App() {
   function resetAll() {
     sessionStorage.removeItem(STORAGE_KEY);
     sessionStorage.removeItem(ORDER_KEY);
+    sessionStorage.removeItem("tellthem-preview");
+    sessionStorage.removeItem("tellthem-preview-token");
     setQuestions([]);
     setAnswers({});
     setPreview(null);
