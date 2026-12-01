@@ -20,6 +20,8 @@ TEMPLATES = {"classic", "romantic", "minimal"}
 
 def validate_letter_payload(data: dict) -> dict:
     # Exactly seven unique approved prompts are required; only selected answers are accepted.
+    if data.get("question_bank_version", "v1") != "v1":
+        raise ValueError("Unsupported question bank version")
     if data.get("recipient_type") not in {"boyfriend", "girlfriend", "partner", "someone"}:
         raise ValueError("Invalid recipient type")
     name = str(data.get("recipient_name", "")).strip()
