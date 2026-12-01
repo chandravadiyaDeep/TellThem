@@ -46,4 +46,4 @@ The backend refuses to start if required settings are missing. No credentials ar
 
 ## Deploy
 
-Use the repository's `render.yaml` blueprint after all environment variables are configured in Render. Keep all secrets in Render Environment settings, never in the frontend or GitHub.
+Follow [BACKEND_MANUAL_CONFIGURATION.md](../docs/setup/BACKEND_MANUAL_CONFIGURATION.md) for Redis, Supabase, Razorpay, Render and GitHub Actions variables. Use the repository's `render.yaml` blueprint only after verifying its Docker path in the current Render UI. Keep all secrets in Render Environment settings, never in the frontend or GitHub.
