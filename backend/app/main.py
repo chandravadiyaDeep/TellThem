@@ -686,6 +686,8 @@ async def approve_commission(commission_id: uuid.UUID, payload: dict, request: R
 
 @app.post("/api/v1/admin/commissions/{commission_id}/reverse")
 async def reverse_commission(commission_id: uuid.UUID, payload: dict, request: Request, actor=Depends(admin_actor)):
+    if actor["role"] != "owner_admin":
+        raise HTTPException(403, "Owner-admin role required for commission reversal")
     reason = str(payload.get("reason", "")).strip()
     if len(reason) < 5:
         raise HTTPException(422, "A reason of at least five characters is required")
@@ -764,6 +766,8 @@ async def payout_preview(payload: dict, request: Request, actor=Depends(admin_ac
 
 @app.post("/api/v1/admin/payouts")
 async def create_payout(payload: dict, request: Request, actor=Depends(admin_actor)):
+    if actor["role"] != "owner_admin":
+        raise HTTPException(403, "Owner-admin role required for payout creation")
     try:
         affiliate_id = uuid.UUID(str(payload["affiliate_id"]))
         period_start = datetime.fromisoformat(str(payload["period_start"])).date()
@@ -819,6 +823,8 @@ async def create_payout(payload: dict, request: Request, actor=Depends(admin_act
 
 @app.post("/api/v1/admin/payouts/{payout_id}/mark-paid")
 async def mark_payout_paid(payout_id: uuid.UUID, payload: dict, request: Request, actor=Depends(admin_actor)):
+    if actor["role"] != "owner_admin":
+        raise HTTPException(403, "Owner-admin role required to settle a payout")
     evidence = str(payload.get("provider_reference", "")).strip()
     if len(evidence) < 4 or len(evidence) > 128:
         raise HTTPException(422, "A valid bank/transfer reference is required")
@@ -866,3 +872,33 @@ async def mark_payout_paid(payout_id: uuid.UUID, payload: dict, request: Request
                 json.dumps({"status": "paid", "amount_paise": payout["amount_paise"]})
             )
     return {"paid": True, "payout_id": str(payout_id)}
+
+
+@app.post("/api/v1/admin/payouts/{payout_id}/cancel")
+async def cancel_payout(payout_id: uuid.UUID, payload: dict, request: Request, actor=Depends(admin_actor)):
+    if actor["role"] != "owner_admin":
+        raise HTTPException(403, "Owner-admin role required to cancel a payout")
+    reason = str(payload.get("reason", "Cancelled by owner admin")).strip()[:500]
+    async with request.app.state.pool.acquire() as conn:
+        async with conn.transaction():
+            payout = await conn.fetchrow("SELECT * FROM private.payouts WHERE id=$1 FOR UPDATE", payout_id)
+            if not payout:
+                raise HTTPException(404, "Payout not found")
+            if payout["status"] == "paid":
+                raise HTTPException(409, "A paid payout cannot be cancelled")
+            if payout["status"] == "cancelled":
+                return {"cancelled": True, "already_cancelled": True}
+            await conn.execute(
+                "UPDATE private.payouts SET status='cancelled', failure_code='admin_cancelled', updated_at=now() WHERE id=$1",
+                payout_id
+            )
+            await conn.execute(
+                "UPDATE private.payout_items SET allocation_state='released' WHERE payout_id=$1 AND allocation_state='reserved'",
+                payout_id
+            )
+            await conn.execute(
+                """INSERT INTO private.admin_audit_logs(actor_id, action, entity_type, entity_id, reason, after_snapshot)
+                   VALUES ($1,'payout.cancel','payout',$2,$3,$4::jsonb)""",
+                actor["auth_user_id"], payout_id, reason, json.dumps({"status": "cancelled"})
+            )
+    return {"cancelled": True, "payout_id": str(payout_id)}
