@@ -1,4 +1,3 @@
-import asyncio
 import hashlib
 import hmac
 import json
@@ -13,7 +12,6 @@ from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from redis.asyncio import Redis
 import httpx
-import razorpay
 
 from .config import get_settings
 from .db import open_pool, close_pool
@@ -105,10 +103,6 @@ async def admin_actor(request: Request, authorization: str | None = Header(defau
     if row["role"] == "read_only" and request.method not in {"GET", "HEAD"}:
         raise HTTPException(403, "Read-only administrator cannot perform this action")
     return row
-
-
-def razorpay_client():
-    return razorpay.Client(auth=(settings.razorpay_key_id, settings.razorpay_key_secret))
 
 
 async def capture_payment(pool, provider_order_id: str, payment_id: str, amount: int, currency: str):
@@ -355,11 +349,14 @@ async def create_order(
             raise HTTPException(409, "Payment setup needs reconciliation. Please contact support before retrying.")
         receipt = "tt_" + str(order_id).replace("-", "")
         try:
-            provider_order = await asyncio.to_thread(
-                razorpay_client().order.create,
-                {"amount": 1000, "currency": "INR", "receipt": receipt,
-                 "notes": {"internal_order_id": str(order_id), "environment": settings.app_env}},
+            provider_response = await request.app.state.http.post(
+                "https://api.razorpay.com/v1/orders",
+                auth=httpx.BasicAuth(settings.razorpay_key_id, settings.razorpay_key_secret),
+                json={"amount": 1000, "currency": "INR", "receipt": receipt,
+                      "notes": {"internal_order_id": str(order_id), "environment": settings.app_env}},
             )
+            provider_response.raise_for_status()
+            provider_order = provider_response.json()
         except Exception:
             raise HTTPException(503, "Payment setup is pending reconciliation. Please contact support.")
         await request.app.state.pool.execute(
@@ -412,16 +409,22 @@ async def verify_payment(payload: VerifyRequest, request: Request, token: str = 
     )
     if not payment_row or payment_row["provider_order_id"] != payload.razorpay_order_id:
         raise HTTPException(404, "Order not found")
+    # Razorpay checkout signature is HMAC-SHA256(order_id|payment_id, key_secret).
+    signature_message = (payload.razorpay_order_id + "|" + payload.razorpay_payment_id).encode()
+    expected_signature = hmac.new(
+        settings.razorpay_key_secret.encode(), signature_message, hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(expected_signature, payload.razorpay_signature):
+        raise HTTPException(400, "Payment signature is invalid")
     try:
-        client = razorpay_client()
-        await asyncio.to_thread(client.utility.verify_payment_signature, {
-            "razorpay_order_id": payload.razorpay_order_id,
-            "razorpay_payment_id": payload.razorpay_payment_id,
-            "razorpay_signature": payload.razorpay_signature,
-        })
-        payment = await asyncio.to_thread(client.payment.fetch, payload.razorpay_payment_id)
+        provider_response = await request.app.state.http.get(
+            "https://api.razorpay.com/v1/payments/" + payload.razorpay_payment_id,
+            auth=httpx.BasicAuth(settings.razorpay_key_id, settings.razorpay_key_secret),
+        )
+        provider_response.raise_for_status()
+        payment = provider_response.json()
     except Exception:
-        raise HTTPException(400, "Payment could not be verified")
+        raise HTTPException(502, "Payment status could not be confirmed with the provider")
     if payment.get("order_id") != payload.razorpay_order_id:
         raise HTTPException(400, "Payment order mismatch")
     if payment.get("status") != "captured" or payment.get("captured") is not True:
