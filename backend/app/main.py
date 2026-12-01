@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import hmac
 import json
@@ -43,6 +44,7 @@ class OrderRequest(StrictModel):
 
 
 class VerifyRequest(StrictModel):
+    public_order_id: str
     razorpay_order_id: str
     razorpay_payment_id: str
     razorpay_signature: str
@@ -314,12 +316,14 @@ async def create_order(
                 attribution_id, affiliate_id = attribution["id"], attribution["affiliate_id"]
         except Exception:
             pass
+    was_existing = False
     async with request.app.state.pool.acquire() as conn:
         async with conn.transaction():
             existing = await conn.fetchrow(
                 "SELECT id, public_id, request_fingerprint FROM private.orders WHERE idempotency_key=$1 FOR UPDATE",
                 idempotency_key,
             )
+            was_existing = existing is not None
             if existing:
                 if not hmac.compare_digest(existing["request_fingerprint"], fingerprint):
                     raise HTTPException(409, "Idempotency key was already used for different content")
@@ -343,15 +347,19 @@ async def create_order(
         order_id,
     )
     if not payment:
+        if was_existing:
+            # A previous provider request may have timed out after Razorpay accepted it.
+            # Never create another provider order blindly for the same internal order.
+            raise HTTPException(409, "Payment setup needs reconciliation. Please contact support before retrying.")
         receipt = "tt_" + str(order_id).replace("-", "")
         try:
-            provider_order = razorpay_client().order.create({
-                "amount": 1000, "currency": "INR", "receipt": receipt,
-                "notes": {"internal_order_id": str(order_id), "environment": settings.app_env},
-            })
+            provider_order = await asyncio.to_thread(
+                razorpay_client().order.create,
+                {"amount": 1000, "currency": "INR", "receipt": receipt,
+                 "notes": {"internal_order_id": str(order_id), "environment": settings.app_env}},
+            )
         except Exception:
-            # Do not claim a payment was created. An operator must reconcile an uncertain provider timeout.
-            raise HTTPException(503, "Payment setup is temporarily unavailable. Please retry shortly.")
+            raise HTTPException(503, "Payment setup is pending reconciliation. Please contact support.")
         await request.app.state.pool.execute(
             """INSERT INTO private.payments
                (order_id, provider, provider_order_id, amount_paise, currency, status, provider_metadata)
@@ -396,46 +404,87 @@ async def order_status(public_id: str, request: Request, token: str = Depends(or
 
 @app.post("/api/v1/payments/verify")
 async def verify_payment(payload: VerifyRequest, request: Request, token: str = Depends(order_token_from_header)):
-    # Checkout callback fields are untrusted until HMAC and provider state both validate.
-    order = await request.app.state.pool.fetchrow(
-        """SELECT o.id, o.public_id FROM private.orders o
-           JOIN private.payments p ON p.order_id=o.id
-           WHERE o.public_id=$1 AND p.provider_order_id=$2""",
-        request.query_params.get("order_id", ""), payload.razorpay_order_id,
+    order = await authorised_order(request.app.state.pool, payload.public_order_id, token)
+    payment_row = await request.app.state.pool.fetchrow(
+        "SELECT provider_order_id FROM private.payments WHERE order_id=$1", order["id"]
     )
-    if not order:
-        # Resolve by capability without trusting the public ID from the browser.
-        rows = await request.app.state.pool.fetch(
-            """SELECT o.id, o.public_id, o.access_token_hash FROM private.orders o
-               JOIN private.payments p ON p.order_id=o.id WHERE p.provider_order_id=$1""",
-            payload.razorpay_order_id,
-        )
-        order = next((r for r in rows if hmac.compare_digest(r["access_token_hash"], sha256_hex(token))), None)
-    if not order or not hmac.compare_digest(
-        (await request.app.state.pool.fetchval("SELECT access_token_hash FROM private.orders WHERE id=$1", order["id"])),
-        sha256_hex(token),
-    ):
+    if not payment_row or payment_row["provider_order_id"] != payload.razorpay_order_id:
         raise HTTPException(404, "Order not found")
     try:
         client = razorpay_client()
-        client.utility.verify_payment_signature({
+        await asyncio.to_thread(client.utility.verify_payment_signature, {
             "razorpay_order_id": payload.razorpay_order_id,
             "razorpay_payment_id": payload.razorpay_payment_id,
             "razorpay_signature": payload.razorpay_signature,
         })
-        payment = client.payment.fetch(payload.razorpay_payment_id)
+        payment = await asyncio.to_thread(client.payment.fetch, payload.razorpay_payment_id)
     except Exception:
         raise HTTPException(400, "Payment could not be verified")
     if payment.get("order_id") != payload.razorpay_order_id:
         raise HTTPException(400, "Payment order mismatch")
     if payment.get("status") != "captured" or payment.get("captured") is not True:
         return {"verified": False, "status": payment.get("status", "pending")}
-    await capture_payment(
-        request.app.state.pool, payload.razorpay_order_id,
-        payload.razorpay_payment_id, int(payment.get("amount", 0)),
-        payment.get("currency", ""),
-    )
+    await capture_payment(request.app.state.pool, payload.razorpay_order_id,
+                          payload.razorpay_payment_id, int(payment.get("amount", 0)),
+                          payment.get("currency", ""))
     return {"verified": True, "status": "paid", "public_order_id": order["public_id"]}
+
+
+async def apply_refund(pool, refund_entity: dict):
+    # Full refunds reverse the commission. Partial-refund treatment remains a manual policy decision.
+    refund_id = refund_entity.get("id")
+    provider_payment_id = refund_entity.get("payment_id")
+    amount = int(refund_entity.get("amount", 0))
+    if not refund_id or not provider_payment_id or amount <= 0:
+        return
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            payment = await conn.fetchrow(
+                """SELECT p.*, o.id AS internal_order_id FROM private.payments p
+                   JOIN private.orders o ON o.id=p.order_id
+                   WHERE p.provider_payment_id=$1 FOR UPDATE OF p, o""",
+                provider_payment_id,
+            )
+            if not payment:
+                return
+            await conn.execute(
+                """INSERT INTO private.refunds
+                   (payment_id, provider, provider_refund_id, amount_paise, status, reason_code, processed_at)
+                   VALUES ($1,'razorpay',$2,$3,'processed','provider_refund',now())
+                   ON CONFLICT (provider, provider_refund_id) DO NOTHING""",
+                payment["id"], refund_id, amount,
+            )
+            total = await conn.fetchval(
+                "SELECT COALESCE(sum(amount_paise),0) FROM private.refunds WHERE payment_id=$1 AND status='processed'",
+                payment["id"],
+            )
+            if total >= payment["amount_paise"]:
+                await conn.execute("UPDATE private.payments SET status='refunded', updated_at=now() WHERE id=$1", payment["id"])
+                await conn.execute("UPDATE private.orders SET status='refunded', refunded_at=now(), updated_at=now() WHERE id=$1", payment["internal_order_id"])
+                await conn.execute(
+                    """UPDATE private.fulfilment_entitlements SET status='revoked', revoked_at=now(),
+                       revoke_reason='full_refund' WHERE order_id=$1""", payment["internal_order_id"]
+                )
+                commission = await conn.fetchrow(
+                    """SELECT id, affiliate_id, order_id, commission_amount_paise, status
+                       FROM private.commissions WHERE order_id=$1 FOR UPDATE""", payment["internal_order_id"]
+                )
+                if commission and commission["status"] != "reversed":
+                    await conn.execute(
+                        "UPDATE private.commissions SET status='reversed', reversed_at=now(), updated_at=now() WHERE id=$1",
+                        commission["id"],
+                    )
+                    await conn.execute(
+                        """INSERT INTO private.commission_ledger_entries
+                           (commission_id, affiliate_id, order_id, entry_type, amount_delta_paise, idempotency_key, reason_code)
+                           VALUES ($1,$2,$3,'refund_reversal',$4,$5,'full_refund')
+                           ON CONFLICT (idempotency_key) DO NOTHING""",
+                        commission["id"], commission["affiliate_id"], commission["order_id"],
+                        -commission["commission_amount_paise"], "refund-reversal:" + str(commission["id"]),
+                    )
+            else:
+                await conn.execute("UPDATE private.payments SET status='partially_refunded', updated_at=now() WHERE id=$1", payment["id"])
+                await conn.execute("UPDATE private.orders SET status='partially_refunded', updated_at=now() WHERE id=$1", payment["internal_order_id"])
 
 
 @app.post("/api/v1/webhooks/razorpay")
@@ -444,37 +493,42 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: str | None = 
     expected = hmac.new(settings.razorpay_webhook_secret.encode(), raw, hashlib.sha256).hexdigest()
     if not x_razorpay_signature or not hmac.compare_digest(expected, x_razorpay_signature):
         raise HTTPException(400, "Invalid webhook signature")
-    payload = json.loads(raw)
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        raise HTTPException(400, "Invalid webhook payload")
     event_id = request.headers.get("x-razorpay-event-id") or hashlib.sha256(raw).hexdigest()
     event_type = payload.get("event", "unknown")
     event = payload.get("payload", {})
     payment_entity = (event.get("payment") or {}).get("entity") or {}
+    refund_entity = (event.get("refund") or {}).get("entity") or {}
     order_id = payment_entity.get("order_id")
     event_row = await request.app.state.pool.fetchrow(
         """INSERT INTO private.webhook_events
            (provider, provider_event_id, event_type, payload_sha256, signature_verified_at, processing_status)
            VALUES ('razorpay',$1,$2,$3,now(),'verified')
-           ON CONFLICT (provider, provider_event_id) DO NOTHING RETURNING id""",
+           ON CONFLICT (provider, provider_event_id) DO UPDATE
+             SET processing_status='verified', last_error_code=NULL
+             WHERE private.webhook_events.processing_status='failed'
+           RETURNING id""",
         event_id, event_type, hashlib.sha256(raw).hexdigest(),
     )
     if not event_row:
         return {"received": True, "duplicate": True}
     try:
         if event_type in {"payment.captured", "order.paid"} and payment_entity and order_id:
-            await capture_payment(
-                request.app.state.pool, order_id, payment_entity["id"],
-                int(payment_entity.get("amount", 0)), payment_entity.get("currency", ""),
-            )
+            await capture_payment(request.app.state.pool, order_id, payment_entity["id"],
+                                  int(payment_entity.get("amount", 0)), payment_entity.get("currency", ""))
+        elif event_type == "refund.processed" and refund_entity:
+            await apply_refund(request.app.state.pool, refund_entity)
         await request.app.state.pool.execute(
             """UPDATE private.webhook_events SET processing_status='processed',
-               processed_at=now(), attempt_count=attempt_count+1 WHERE id=$1""",
-            event_row["id"],
+               processed_at=now(), attempt_count=attempt_count+1 WHERE id=$1""", event_row["id"]
         )
     except Exception:
         await request.app.state.pool.execute(
             """UPDATE private.webhook_events SET processing_status='failed',
-               attempt_count=attempt_count+1, last_error_code='processing_error' WHERE id=$1""",
-            event_row["id"],
+               attempt_count=attempt_count+1, last_error_code='processing_error' WHERE id=$1""", event_row["id"]
         )
         raise HTTPException(500, "Webhook processing failed; provider retry is safe")
     return {"received": True, "processed": True}
@@ -572,3 +626,232 @@ async def update_affiliate_status(affiliate_id: uuid.UUID, payload: dict, reques
         json.dumps({"status": status}),
     )
     return dict(row)
+
+@app.get("/api/v1/admin/orders")
+async def admin_orders(request: Request, actor=Depends(admin_actor)):
+    rows = await request.app.state.pool.fetch(
+        """SELECT o.public_id, o.amount_paise, o.currency, o.status, o.created_at, o.paid_at,
+                  o.affiliate_id, p.status AS payment_status
+           FROM private.orders o LEFT JOIN private.payments p ON p.order_id=o.id
+           ORDER BY o.created_at DESC LIMIT 200"""
+    )
+    return [dict(row) for row in rows]
+
+
+@app.get("/api/v1/admin/commissions")
+async def admin_commissions(request: Request, actor=Depends(admin_actor)):
+    rows = await request.app.state.pool.fetch(
+        """SELECT c.id, o.public_id, c.affiliate_id, a.display_name AS affiliate_name,
+                  c.gross_amount_paise, c.commission_amount_paise, c.status, c.created_at
+           FROM private.commissions c JOIN private.orders o ON o.id=c.order_id
+           JOIN private.affiliates a ON a.id=c.affiliate_id
+           ORDER BY c.created_at DESC LIMIT 200"""
+    )
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/v1/admin/commissions/{commission_id}/approve")
+async def approve_commission(commission_id: uuid.UUID, payload: dict, request: Request, actor=Depends(admin_actor)):
+    async with request.app.state.pool.acquire() as conn:
+        async with conn.transaction():
+            row = await conn.fetchrow(
+                """UPDATE private.commissions SET status='approved', approved_at=COALESCE(approved_at,now()), updated_at=now()
+                   WHERE id=$1 AND status='pending'
+                   RETURNING id, affiliate_id, order_id, commission_amount_paise""", commission_id
+            )
+            if not row:
+                current = await conn.fetchrow("SELECT status FROM private.commissions WHERE id=$1", commission_id)
+                if not current or current["status"] != "approved":
+                    raise HTTPException(409, "Commission is not pending approval")
+                return {"approved": True, "already_approved": True}
+            await conn.execute(
+                """INSERT INTO private.commission_ledger_entries
+                   (commission_id, affiliate_id, order_id, entry_type, amount_delta_paise, idempotency_key, reason_code)
+                   VALUES ($1,$2,$3,'approval',0,$4,'admin_approval') ON CONFLICT (idempotency_key) DO NOTHING""",
+                row["id"], row["affiliate_id"], row["order_id"], "approval:" + str(row["id"])
+            )
+            await conn.execute(
+                """INSERT INTO private.admin_audit_logs(actor_id, action, entity_type, entity_id, reason, after_snapshot)
+                   VALUES ($1,'commission.approve','commission',$2,$3,$4::jsonb)""",
+                actor["auth_user_id"], row["id"], str(payload.get("reason", "approved"))[:500],
+                json.dumps({"status": "approved", "amount_paise": row["commission_amount_paise"]})
+            )
+    return {"approved": True, "commission_id": str(commission_id)}
+
+
+@app.post("/api/v1/admin/commissions/{commission_id}/reverse")
+async def reverse_commission(commission_id: uuid.UUID, payload: dict, request: Request, actor=Depends(admin_actor)):
+    reason = str(payload.get("reason", "")).strip()
+    if len(reason) < 5:
+        raise HTTPException(422, "A reason of at least five characters is required")
+    async with request.app.state.pool.acquire() as conn:
+        async with conn.transaction():
+            row = await conn.fetchrow(
+                """SELECT id, affiliate_id, order_id, commission_amount_paise, status
+                   FROM private.commissions WHERE id=$1 FOR UPDATE""", commission_id
+            )
+            if not row:
+                raise HTTPException(404, "Commission not found")
+            if row["status"] == "reversed":
+                return {"reversed": True, "already_reversed": True}
+            if row["status"] == "paid":
+                raise HTTPException(409, "Paid commission requires a separate recovery adjustment")
+            await conn.execute(
+                "UPDATE private.commissions SET status='reversed', reversed_at=now(), updated_at=now() WHERE id=$1",
+                commission_id
+            )
+            await conn.execute(
+                """INSERT INTO private.commission_ledger_entries
+                   (commission_id, affiliate_id, order_id, entry_type, amount_delta_paise, idempotency_key, reason_code)
+                   VALUES ($1,$2,$3,'manual_adjustment',$4,$5,'admin_reversal') ON CONFLICT (idempotency_key) DO NOTHING""",
+                row["id"], row["affiliate_id"], row["order_id"], -row["commission_amount_paise"],
+                "manual-reversal:" + str(row["id"])
+            )
+            await conn.execute(
+                """INSERT INTO private.admin_audit_logs(actor_id, action, entity_type, entity_id, reason, after_snapshot)
+                   VALUES ($1,'commission.reverse','commission',$2,$3,$4::jsonb)""",
+                actor["auth_user_id"], row["id"], reason, json.dumps({"status": "reversed"})
+            )
+    return {"reversed": True, "commission_id": str(commission_id)}
+
+
+@app.get("/api/v1/admin/payouts")
+async def admin_payouts(request: Request, actor=Depends(admin_actor)):
+    rows = await request.app.state.pool.fetch(
+        """SELECT p.id, p.affiliate_id, a.display_name AS affiliate_name, p.payout_reference,
+                  p.period_start, p.period_end, p.amount_paise, p.status, p.provider_reference,
+                  p.created_at, p.completed_at
+           FROM private.payouts p JOIN private.affiliates a ON a.id=p.affiliate_id
+           ORDER BY p.created_at DESC LIMIT 200"""
+    )
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/v1/admin/payouts/preview")
+async def payout_preview(payload: dict, request: Request, actor=Depends(admin_actor)):
+    try:
+        affiliate_id = uuid.UUID(str(payload["affiliate_id"]))
+        period_start = datetime.fromisoformat(str(payload["period_start"])).date()
+        period_end = datetime.fromisoformat(str(payload["period_end"])).date()
+    except Exception:
+        raise HTTPException(422, "affiliate_id, period_start and period_end are required")
+    if period_end < period_start:
+        raise HTTPException(422, "Invalid payout period")
+    rows = await request.app.state.pool.fetch(
+        """SELECT c.id, c.commission_amount_paise FROM private.commissions c
+           WHERE c.affiliate_id=$1 AND c.status='approved'
+             AND c.created_at::date BETWEEN $2 AND $3
+             AND NOT EXISTS (SELECT 1 FROM private.payout_items pi
+               WHERE pi.commission_id=c.id AND pi.allocation_state IN ('reserved','settled'))
+           ORDER BY c.created_at""", affiliate_id, period_start, period_end
+    )
+    return {"affiliate_id": str(affiliate_id), "commission_count": len(rows),
+            "commission_ids": [str(row["id"]) for row in rows],
+            "amount_paise": sum(row["commission_amount_paise"] for row in rows),
+            "currency": "INR", "note": "Preview only; transfer is manual and requires evidence."}
+
+
+@app.post("/api/v1/admin/payouts")
+async def create_payout(payload: dict, request: Request, actor=Depends(admin_actor)):
+    try:
+        affiliate_id = uuid.UUID(str(payload["affiliate_id"]))
+        period_start = datetime.fromisoformat(str(payload["period_start"])).date()
+        period_end = datetime.fromisoformat(str(payload["period_end"])).date()
+    except Exception:
+        raise HTTPException(422, "affiliate_id, period_start and period_end are required")
+    if period_end < period_start:
+        raise HTTPException(422, "Invalid payout period")
+    async with request.app.state.pool.acquire() as conn:
+        async with conn.transaction():
+            commissions = await conn.fetch(
+                """SELECT c.id, c.order_id, c.commission_amount_paise FROM private.commissions c
+                   WHERE c.affiliate_id=$1 AND c.status='approved'
+                     AND c.created_at::date BETWEEN $2 AND $3
+                     AND NOT EXISTS (SELECT 1 FROM private.payout_items pi
+                       WHERE pi.commission_id=c.id AND pi.allocation_state IN ('reserved','settled'))
+                   ORDER BY c.created_at FOR UPDATE SKIP LOCKED""",
+                affiliate_id, period_start, period_end
+            )
+            if not commissions:
+                raise HTTPException(409, "No unallocated approved commissions in this period")
+            amount = sum(row["commission_amount_paise"] for row in commissions)
+            payout_ref = "ttpo_" + secrets.token_hex(10)
+            payout = await conn.fetchrow(
+                """INSERT INTO private.payouts
+                   (affiliate_id, payout_reference, period_start, period_end, amount_paise, status, created_by)
+                   VALUES ($1,$2,$3,$4,$5,'draft',$6) RETURNING id""",
+                affiliate_id, payout_ref, period_start, period_end, amount, actor["auth_user_id"]
+            )
+            for commission in commissions:
+                await conn.execute(
+                    """INSERT INTO private.payout_items(payout_id, commission_id, amount_paise, allocation_state)
+                       VALUES ($1,$2,$3,'reserved')""",
+                    payout["id"], commission["id"], commission["commission_amount_paise"]
+                )
+                await conn.execute(
+                    """INSERT INTO private.commission_ledger_entries
+                       (commission_id, affiliate_id, order_id, entry_type, amount_delta_paise, idempotency_key, reason_code)
+                       VALUES ($1,$2,$3,'payout_reservation',0,$4,'manual_payout_reserved')
+                       ON CONFLICT (idempotency_key) DO NOTHING""",
+                    commission["id"], affiliate_id, commission["order_id"],
+                    "payout-reserve:" + str(payout["id"]) + ":" + str(commission["id"])
+                )
+            await conn.execute(
+                """INSERT INTO private.admin_audit_logs(actor_id, action, entity_type, entity_id, reason, after_snapshot)
+                   VALUES ($1,'payout.create','payout',$2,'manual payout batch created',$3::jsonb)""",
+                actor["auth_user_id"], payout["id"],
+                json.dumps({"payout_reference": payout_ref, "amount_paise": amount, "commission_count": len(commissions)})
+            )
+    return {"payout_id": str(payout["id"]), "payout_reference": payout_ref,
+            "amount_paise": amount, "status": "draft"}
+
+
+@app.post("/api/v1/admin/payouts/{payout_id}/mark-paid")
+async def mark_payout_paid(payout_id: uuid.UUID, payload: dict, request: Request, actor=Depends(admin_actor)):
+    evidence = str(payload.get("provider_reference", "")).strip()
+    if len(evidence) < 4 or len(evidence) > 128:
+        raise HTTPException(422, "A valid bank/transfer reference is required")
+    async with request.app.state.pool.acquire() as conn:
+        async with conn.transaction():
+            payout = await conn.fetchrow("SELECT * FROM private.payouts WHERE id=$1 FOR UPDATE", payout_id)
+            if not payout:
+                raise HTTPException(404, "Payout not found")
+            if payout["status"] == "paid":
+                return {"paid": True, "already_paid": True}
+            if payout["status"] not in {"draft", "approved", "processing"}:
+                raise HTTPException(409, "Payout is not payable")
+            items = await conn.fetch(
+                """SELECT pi.commission_id, pi.amount_paise, c.affiliate_id, c.order_id
+                   FROM private.payout_items pi JOIN private.commissions c ON c.id=pi.commission_id
+                   WHERE pi.payout_id=$1 AND pi.allocation_state='reserved' FOR UPDATE OF pi, c""", payout_id
+            )
+            if sum(row["amount_paise"] for row in items) != payout["amount_paise"]:
+                raise HTTPException(409, "Payout allocation does not reconcile")
+            await conn.execute(
+                """UPDATE private.payouts SET status='paid', provider_reference=$1,
+                   completed_at=now(), updated_at=now() WHERE id=$2""", evidence, payout_id
+            )
+            await conn.execute(
+                "UPDATE private.payout_items SET allocation_state='settled' WHERE payout_id=$1 AND allocation_state='reserved'",
+                payout_id
+            )
+            for item in items:
+                await conn.execute(
+                    "UPDATE private.commissions SET status='paid', paid_at=now(), updated_at=now() WHERE id=$1",
+                    item["commission_id"]
+                )
+                await conn.execute(
+                    """INSERT INTO private.commission_ledger_entries
+                       (commission_id, affiliate_id, order_id, entry_type, amount_delta_paise, idempotency_key, reason_code)
+                       VALUES ($1,$2,$3,'payout_settlement',$4,$5,'manual_payout_paid')
+                       ON CONFLICT (idempotency_key) DO NOTHING""",
+                    item["commission_id"], item["affiliate_id"], item["order_id"],
+                    -item["amount_paise"], "payout-settlement:" + str(payout_id) + ":" + str(item["commission_id"])
+                )
+            await conn.execute(
+                """INSERT INTO private.admin_audit_logs(actor_id, action, entity_type, entity_id, reason, after_snapshot)
+                   VALUES ($1,'payout.mark_paid','payout',$2,$3,$4::jsonb)""",
+                actor["auth_user_id"], payout_id, "Transfer evidence: " + evidence,
+                json.dumps({"status": "paid", "amount_paise": payout["amount_paise"]})
+            )
+    return {"paid": True, "payout_id": str(payout_id)}
