@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import bank from "./data/questions.json";
+import AdminApp from "./AdminApp.jsx";
 
 const STORAGE_KEY = "tellthem-session-v3";
 const REFERRAL_KEY = "tellthem-referral-token";
@@ -84,7 +85,7 @@ function loadRazorpay() {
   });
 }
 
-export default function App() {
+function CustomerApp() {
   const [savedSession] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null"); }
     catch { return null; }
@@ -420,4 +421,11 @@ export default function App() {
 
     <footer className="footer"><VisitCounter/><div className="footer-brand">TellThem<span>✳</span></div><p>For the things that are easier to write.</p><div className="footer-links"><a href="#privacy" onClick={(event) => { event.preventDefault(); setStage("privacy"); }}>Privacy</a><a href="#about" onClick={(event) => { event.preventDefault(); setStage("about"); }}>About</a></div><small>© {new Date().getFullYear()} TellThem. Made with care.</small></footer>
   </div>;
+}
+
+
+export default function App() {
+  // The admin console is an isolated view; customer routes never receive admin credentials.
+  const isAdmin = new URLSearchParams(window.location.search).get("admin") === "1";
+  return isAdmin ? <AdminApp /> : <CustomerApp />;
 }
