@@ -204,6 +204,7 @@ function CustomerApp() {
       sessionStorage.setItem("tellthem-preview-token", result.preview_token);
       setOrder(null);
       sessionStorage.removeItem(ORDER_KEY);
+      sessionStorage.removeItem("tellthem-idempotency");
       setStage("preview");
     } catch (error) {
       setMessage(error.message);
@@ -271,7 +272,8 @@ function CustomerApp() {
     try {
       let activeOrder = order;
       if (!activeOrder || activeOrder.preview_token !== previewToken) {
-        const idempotencyKey = crypto.randomUUID();
+        const idempotencyKey = sessionStorage.getItem("tellthem-idempotency") || crypto.randomUUID();
+        sessionStorage.setItem("tellthem-idempotency", idempotencyKey);
         const result = await api("/api/v1/orders", {
           method: "POST",
           headers: { "Idempotency-Key": idempotencyKey },
@@ -323,6 +325,7 @@ function CustomerApp() {
     sessionStorage.removeItem(ORDER_KEY);
     sessionStorage.removeItem("tellthem-preview");
     sessionStorage.removeItem("tellthem-preview-token");
+    sessionStorage.removeItem("tellthem-idempotency");
     setQuestions([]);
     setAnswers({});
     setPreview(null);
