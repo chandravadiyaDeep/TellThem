@@ -1,43 +1,41 @@
 # TellThem
 
-TellThem is a browser-first romantic letter experience. Visitors enter the name of someone special, answer seven personalised romantic questions about that person, review a letter that pairs each question with their answer, and download/share a styled PDF.
+TellThem helps someone turn seven personalised romantic answers into a polished downloadable letter.
 
-## Stack
-- Vite + React
-- jsPDF for client-side PDF generation
-- Browser sessionStorage for the current session
-- localStorage only for recent question-set signatures
-- No application backend, database, authentication, or account system
+## V1 product flow
 
-## Run locally
+Creator referral or direct visit → choose recipient → answer seven questions → see a partial preview → pay ₹10 through Razorpay → server verifies captured payment → backend generates and delivers the complete PDF. Eligible creator referrals earn 35% (₹3.50) of the gross ₹10 purchase.
+
+## Repository
+
+- `src/` — React 19 + Vite customer frontend.
+- `backend/` — FastAPI service, Supabase PostgreSQL access, transient encrypted content handling, Razorpay integration and PDF fulfilment.
+- `docs/architecture/` — system and squad contracts.
+- `docs/setup/` — owner-operated Supabase setup and SQL verification.
+- `task-reports/` — squad and implementation reports.
+- `render.yaml` — proposed Render backend service blueprint.
+
+## Local development
+
+Frontend:
 ```bash
 npm install
 npm run dev
 ```
 
-Build:
-```bash
-npm run build
-npm run preview
-```
+Set `VITE_API_BASE_URL` to the backend URL. Local Vite development defaults to `http://localhost:8000`; production builds do not silently fall back to localhost.
 
-## Romantic question engine
-- `src/data/questions.json` contains 70 original romantic prompts.
-- All prompts are about the named recipient: admiration, little things, romance, connection, future, playful affection, and gratitude.
-- Exactly seven varied questions are selected per session.
-- Questions replace the `{{name}}` placeholder with the name entered by the visitor.
-- The visitor writes answers about the named person; unanswered prompts are omitted from the letter.
-- The letter includes each personalised question followed by the visitor's own answer.
-- Recent question-set signatures reduce identical combinations in the same browser.
+Backend setup and configuration are documented in [backend/README.md](backend/README.md). Copy `backend/.env.example` to a local `.env` only when ready to configure credentials. The real `.env` is not committed and must never be shared.
 
-## Personalised PDF
-Visitors choose Classic Letter, Romantic Blush, or Minimal before starting. The PDF includes the recipient's name, letter text, consistent typography, and page numbering. The visitor can edit the letter before download or share.
+## Security boundaries
 
-## Privacy
-No account or application backend is used. Answers are held in React state and sessionStorage for the active browser tab. localStorage stores recent question-set identifiers only, not answer text. GoatCounter may be used for aggregate visit counting and does not receive letter answers.
+- The browser cannot set the order amount, payment state, commission rate or PDF entitlement.
+- Backend price is fixed at ₹10 (1,000 paise); eligible creator commission is ₹3.50 (350 paise).
+- Full PDF generation occurs on the backend only after verified captured payment.
+- Customer answers are encrypted in a TTL store and are not written to permanent financial PostgreSQL tables.
+- The Supabase `private` schema is not exposed through the Data API; FastAPI uses the dedicated `tellthem_app` login.
+- Razorpay, Supabase and encryption secrets belong only in server-side environment settings.
 
-## Deployment
-GitHub Pages deployment uses GitHub Actions. Set the repository Actions variable `VITE_GOATCOUNTER_URL` to the GoatCounter count endpoint to enable the footer total.
+## Current status
 
-## Content
-The current question bank is newly written for TellThem and replaces the previous general-interest question collection.
+The `implementation/v1` branch contains the initial paid-flow implementation and report. It is not yet production-ready: CI, real Supabase/Redis connectivity, Razorpay sandbox tests, browser end-to-end tests, independent Security review, legal/policy review and production configuration remain required. See [V1_IMPLEMENTATION_REPORT.md](task-reports/V1_IMPLEMENTATION_REPORT.md).
