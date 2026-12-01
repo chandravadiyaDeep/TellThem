@@ -137,6 +137,13 @@ export default function AdminApp() {
     await loadTab("payouts");
   }
 
+  async function cancelPayout(id) {
+    const reason = window.prompt("Why is this payout being cancelled?", "Bank transfer not completed");
+    if (!reason) return;
+    await mutate("/api/v1/admin/payouts/" + id + "/cancel", "POST", { reason }, "Payout allocation released.");
+    await loadTab("payouts");
+  }
+
   async function markPaid(id) {
     const evidence = transferRef.trim();
     if (evidence.length < 4) {
@@ -225,7 +232,7 @@ export default function AdminApp() {
         {payoutPreview && <div className="payout-preview"><p>{payoutPreview.commission_count} commissions · {money(payoutPreview.amount_paise)}</p><button className="primary-btn" onClick={createPayout} disabled={busy || !payoutPreview.amount_paise}>Reserve payout batch</button></div>}
         <h2>Payout batches</h2>
         <div className="admin-table-wrap"><table><thead><tr><th>Reference</th><th>Creator</th><th>Amount</th><th>Status</th><th>Transfer reference</th><th>Action</th></tr></thead><tbody>
-          {(data.payouts || []).map((item) => <tr key={item.id}><td>{item.payout_reference}</td><td>{item.affiliate_name}</td><td>{money(item.amount_paise)}</td><td>{item.status}</td><td>{item.provider_reference || "—"}</td><td>{item.status !== "paid" && <button onClick={() => markPaid(item.id)}>Mark paid</button>}</td></tr>)}
+          {(data.payouts || []).map((item) => <tr key={item.id}><td>{item.payout_reference}</td><td>{item.affiliate_name}</td><td>{money(item.amount_paise)}</td><td>{item.status}</td><td>{item.provider_reference || "—"}</td><td>{item.status !== "paid" && item.status !== "cancelled" && <><button onClick={() => markPaid(item.id)}>Mark paid</button><button onClick={() => cancelPayout(item.id)}>Cancel</button></>}</td></tr>)}
         </tbody></table></div>
         <label>Bank/transfer reference after payment<input value={transferRef} onChange={(e) => setTransferRef(e.target.value)} placeholder="Enter transfer reference"/></label>
         <p className="admin-muted">TellThem does not transfer money. Complete the bank transfer manually, then record its evidence here.</p>
