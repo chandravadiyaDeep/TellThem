@@ -227,3 +227,18 @@ Current BE-001..BE-009 status: NOT STARTED. Next action: wait for the owner's co
 - **Implementation started?:** NO.
 - **PR:** https://github.com/chandravadiyaDeep/TellThem/pull/5
 - **Report:** https://github.com/chandravadiyaDeep/TellThem/blob/squad/backend-architecture/task-reports/BACKEND_DATABASE_REPORTS.md
+
+
+### 2026-12-02 — V1 implementation authorization and initial backend/web integration
+- **Task ID(s):** BE-010 initial foundation; V1 integration baseline
+- **Status:** IN PROGRESS — code committed on `implementation/v1`; not production-ready.
+- **Owner confirmation:** Project owner reports that a dedicated Supabase project was created and SQL 000, 001, 002 and 003 all executed successfully. This is owner-reported evidence; the backend squad has not accessed the database or independently verified the live project. Region was described as “Mumbai or another region” and is not yet recorded precisely.
+- **Work completed:** Added FastAPI backend foundation, typed runtime configuration, async PostgreSQL pool, signed capabilities, AES-256-GCM encrypted Redis TTL content store, canonical question/letter composer, in-memory PDF renderer, fixed ₹10 Razorpay order creation, checkout signature + provider status verification, raw-body webhook HMAC verification, idempotent capture/entitlement/commission transaction, full-refund reversal, admin authentication through Supabase Auth, initial affiliate/order/commission/payout APIs, deployment blueprint, and backend unit tests.
+- **Frontend changes:** Removed jsPDF and all client-side PDF export. Replaced the free-download path with a backend-generated partial preview, ₹10 checkout, server verification and entitlement-gated PDF download. The frontend now sends no answer data to analytics and discloses transient processing.
+- **Supabase files:** Added the owner-operated SQL runbook and the four provisioning/verification SQL files to the implementation branch for traceability. No SQL was run by this implementation process.
+- **Verification evidence:** Source changes and test definitions committed. Automated GitHub Actions results are pending. No live Supabase connection, Redis instance, Razorpay sandbox call, browser E2E, refund simulation, restore test or deployment has been executed.
+- **Known blockers:** Complete owner/security review of preview boundary; custom-domain/order-capability transport and paid recovery after tab closure; partial refund and chargeback recovery; admin identity and MFA; payout hold/minimum/schedule; legal/refund/privacy terms; rate limiting/abuse controls; Redis provider/backup/TTL operational evidence; production domain/CORS; Razorpay merchant readiness. Current order access capability is held in sessionStorage, so closing the tab loses the customer's retry credential. This must be fixed before pilot.
+- **Important incident-prevention behaviour:** If Razorpay order creation times out after the provider may have accepted it, the API does not blindly create a second provider order. The internal order is left for reconciliation and the customer is directed to support.
+- **Implementation started?:** YES.
+- **Production deployment:** NO.
+- **Security sign-off:** NOT CLAIMED.
