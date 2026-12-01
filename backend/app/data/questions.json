@@ -1,0 +1,425 @@
+{
+  "total": 70,
+  "questions": [
+    {
+      "id": "love-001",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "What is something about {{name}} that you genuinely admire?"
+    },
+    {
+      "id": "love-002",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "Which quality makes {{name}} stand out from everyone else?"
+    },
+    {
+      "id": "love-003",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "What does {{name}} do that makes you respect them even more?"
+    },
+    {
+      "id": "love-004",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "What is one strength in {{name}} that they may not notice in themselves?"
+    },
+    {
+      "id": "love-005",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "When have you felt especially proud of {{name}}?"
+    },
+    {
+      "id": "love-006",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "What part of {{name}}'s personality first drew you closer?"
+    },
+    {
+      "id": "love-007",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "What is something {{name}} does that makes you think, “That is so them”?"
+    },
+    {
+      "id": "love-008",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "What do you wish {{name}} could see through your eyes?"
+    },
+    {
+      "id": "love-009",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "What is one thing about {{name}} that you hope never changes?"
+    },
+    {
+      "id": "love-010",
+      "category": "admiration",
+      "categoryLabel": "Admiration",
+      "text": "What makes {{name}} beautiful to you beyond appearance?"
+    },
+    {
+      "id": "love-011",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "What small thing does {{name}} do that always makes you smile?"
+    },
+    {
+      "id": "love-012",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "Which expression or look from {{name}} do you secretly love?"
+    },
+    {
+      "id": "love-013",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "What habit of {{name}} do you find unexpectedly adorable?"
+    },
+    {
+      "id": "love-014",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "What is your favourite ordinary moment with {{name}}?"
+    },
+    {
+      "id": "love-015",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "What sound, laugh, or phrase instantly reminds you of {{name}}?"
+    },
+    {
+      "id": "love-016",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "What little detail about {{name}} do you think nobody else notices?"
+    },
+    {
+      "id": "love-017",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "What is something {{name}} says that you could listen to again and again?"
+    },
+    {
+      "id": "love-018",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "Which memory with {{name}} still makes you smile for no reason?"
+    },
+    {
+      "id": "love-019",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "What is one simple thing you would love to do with {{name}} more often?"
+    },
+    {
+      "id": "love-020",
+      "category": "little-things",
+      "categoryLabel": "Little Things",
+      "text": "When does {{name}} look happiest to you?"
+    },
+    {
+      "id": "love-021",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "When did you first realise that {{name}} was becoming special to you?"
+    },
+    {
+      "id": "love-022",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "What moment with {{name}} gave you butterflies?"
+    },
+    {
+      "id": "love-023",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "What makes being close to {{name}} feel different from being close to anyone else?"
+    },
+    {
+      "id": "love-024",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "What is your favourite way to show {{name}} affection?"
+    },
+    {
+      "id": "love-025",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "What kind of date would make {{name}} feel truly cherished?"
+    },
+    {
+      "id": "love-026",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "What romantic memory with {{name}} would you love to relive?"
+    },
+    {
+      "id": "love-027",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "What do you find most captivating about {{name}}'s smile?"
+    },
+    {
+      "id": "love-028",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "What song, place, or smell reminds you of your feelings for {{name}}?"
+    },
+    {
+      "id": "love-029",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "What is one romantic thing you have wanted to tell {{name}} but have not said yet?"
+    },
+    {
+      "id": "love-030",
+      "category": "romance",
+      "categoryLabel": "Romance",
+      "text": "How does {{name}} make an ordinary day feel special?"
+    },
+    {
+      "id": "love-031",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "When does {{name}} make you feel most understood?"
+    },
+    {
+      "id": "love-032",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "What is one thing you wish you and {{name}} could talk about for hours?"
+    },
+    {
+      "id": "love-033",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "How has knowing {{name}} changed the way you see love?"
+    },
+    {
+      "id": "love-034",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "What makes it easy for you to be yourself around {{name}}?"
+    },
+    {
+      "id": "love-035",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "What is something you want {{name}} to feel safe telling you?"
+    },
+    {
+      "id": "love-036",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "How do you know when {{name}} needs comfort, even without words?"
+    },
+    {
+      "id": "love-037",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "What is one way you want to support {{name}}'s dreams?"
+    },
+    {
+      "id": "love-038",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "What do you think makes your connection with {{name}} unique?"
+    },
+    {
+      "id": "love-039",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "What is something new you would love to discover about {{name}}?"
+    },
+    {
+      "id": "love-040",
+      "category": "connection",
+      "categoryLabel": "Connection",
+      "text": "What conversation with {{name}} has stayed in your heart?"
+    },
+    {
+      "id": "love-041",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "What little tradition would you love to build with {{name}}?"
+    },
+    {
+      "id": "love-042",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "What place would you love to explore together with {{name}}?"
+    },
+    {
+      "id": "love-043",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "What does a peaceful, happy day with {{name}} look like to you?"
+    },
+    {
+      "id": "love-044",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "What is one experience you hope you and {{name}} share someday?"
+    },
+    {
+      "id": "love-045",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "What promise would you like to make to {{name}}?"
+    },
+    {
+      "id": "love-046",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "What part of growing together with {{name}} excites you most?"
+    },
+    {
+      "id": "love-047",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "What is one dream of {{name}} that you would love to help come true?"
+    },
+    {
+      "id": "love-048",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "How would you like {{name}} to feel whenever they are with you?"
+    },
+    {
+      "id": "love-049",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "What is one thing you hope you and {{name}} are still doing years from now?"
+    },
+    {
+      "id": "love-050",
+      "category": "future",
+      "categoryLabel": "Future",
+      "text": "What would you like your next beautiful memory with {{name}} to be?"
+    },
+    {
+      "id": "love-051",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "If {{name}} were a season, which one would they be and why?"
+    },
+    {
+      "id": "love-052",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "What nickname would perfectly capture {{name}}'s personality?"
+    },
+    {
+      "id": "love-053",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "What fictional romantic scene would you love to recreate with {{name}}?"
+    },
+    {
+      "id": "love-054",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "If you planned a surprise day for {{name}}, what would the first stop be?"
+    },
+    {
+      "id": "love-055",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "What is the cutest way {{name}} tries to get your attention?"
+    },
+    {
+      "id": "love-056",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "Which of {{name}}'s outfits or looks is your favourite?"
+    },
+    {
+      "id": "love-057",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "What food or dessert best matches {{name}}'s personality?"
+    },
+    {
+      "id": "love-058",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "What is one silly thing you would happily do just to make {{name}} laugh?"
+    },
+    {
+      "id": "love-059",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "If you had one whole day with {{name}} and no plans, how would you spend it?"
+    },
+    {
+      "id": "love-060",
+      "category": "playful",
+      "categoryLabel": "Playful",
+      "text": "What emoji describes {{name}} perfectly, and why?"
+    },
+    {
+      "id": "love-061",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "What is one thing about {{name}} that you feel grateful for today?"
+    },
+    {
+      "id": "love-062",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "When has {{name}} made you feel cared for in a way you still remember?"
+    },
+    {
+      "id": "love-063",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "What would you thank {{name}} for if you had no time limit?"
+    },
+    {
+      "id": "love-064",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "What part of your life feels brighter because {{name}} is in it?"
+    },
+    {
+      "id": "love-065",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "What do you hope {{name}} never doubts about how you see them?"
+    },
+    {
+      "id": "love-066",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "What is one thing you want {{name}} to hear on a difficult day?"
+    },
+    {
+      "id": "love-067",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "What do you appreciate about the way {{name}} treats other people?"
+    },
+    {
+      "id": "love-068",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "What is something about {{name}} that makes you feel lucky?"
+    },
+    {
+      "id": "love-069",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "What would you want {{name}} to remember after reading your letter?"
+    },
+    {
+      "id": "love-070",
+      "category": "gratitude",
+      "categoryLabel": "Gratitude",
+      "text": "If you could make {{name}} feel one emotion right now, what would it be and why?"
+    }
+  ]
+}
