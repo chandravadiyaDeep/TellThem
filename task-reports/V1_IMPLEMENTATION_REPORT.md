@@ -37,7 +37,7 @@ The owner reports that a dedicated TellThem Supabase project was created; SQL 00
 ### Operations and documentation
 - Added backend requirements, runtime example, Dockerfile, Render blueprint and backend unit tests.
 - Added CI workflow for frontend build and backend unit tests.
-- Added the Supabase manual setup runbook and four SQL files to this branch.
+- Added the Supabase manual setup runbook, four SQL files and Redis/Razorpay/Render/GitHub variable configuration guide to this branch.
 - Added owner-reported Supabase completion record and this report.
 
 ## 3. Locked V1 business rules preserved
