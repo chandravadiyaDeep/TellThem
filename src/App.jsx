@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { jsPDF } from "jspdf";
 import bank from "./data/questions.json";
 
-const STORAGE_KEY = "tellthem-session-v2";
-const HISTORY_KEY = "tellthem-recent-combinations-v2";
+const STORAGE_KEY = "tellthem-session-v3";
+const REFERRAL_KEY = "tellthem-referral-token";
+const ORDER_KEY = "tellthem-order-session";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/$/, "");
 const COUNTER_ENDPOINT = import.meta.env.VITE_GOATCOUNTER_URL || "";
 
 function VisitCounter() {
   useEffect(() => {
-    // Load the shared GoatCounter script only when the site endpoint is configured.
+    // Aggregate visit counting only; never send letter content or recipient details.
     if (!COUNTER_ENDPOINT) return;
     const renderCounter = () => {
       if (window.goatcounter?.visit_count && !window.__tellthemVisitCounterRendered) {
@@ -34,220 +35,362 @@ function VisitCounter() {
 }
 
 const recipients = [
-  { id:"boyfriend", label:"Boyfriend" },
-  { id:"girlfriend", label:"Girlfriend" },
-  { id:"partner", label:"Partner" },
-  { id:"someone", label:"Someone special" }
+  { id: "boyfriend", label: "Boyfriend" },
+  { id: "girlfriend", label: "Girlfriend" },
+  { id: "partner", label: "Partner" },
+  { id: "someone", label: "Someone special" }
 ];
 const templates = [
-  { id:"classic", label:"Classic letter", hint:"Elegant and timeless" },
-  { id:"romantic", label:"Romantic blush", hint:"Soft, warm and affectionate" },
-  { id:"minimal", label:"Minimal", hint:"Clean and simple" }
+  { id: "classic", label: "Classic letter", hint: "Elegant and timeless" },
+  { id: "romantic", label: "Romantic blush", hint: "Soft, warm and affectionate" },
+  { id: "minimal", label: "Minimal", hint: "Clean and simple" }
 ];
 
 function shuffle(items) {
-  // Fisher–Yates shuffle gives every question an equal chance in the draw.
+  // Fisher–Yates shuffle creates a fresh seven-question selection.
   const copy = [...items];
-  for (let i=copy.length-1;i>0;i--) {
-    const j=Math.floor(Math.random()*(i+1));
-    [copy[i],copy[j]]=[copy[j],copy[i]];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
 }
 
 function selectQuestions() {
-  const recent=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");
-  let selected=[];
-  for(let attempt=0;attempt<12;attempt++) {
-    selected=shuffle(bank.questions).slice(0,7);
-    const signature=selected.map(q=>q.id).sort().join("|");
-    if(!recent.includes(signature)) {
-      localStorage.setItem(HISTORY_KEY,JSON.stringify([signature,...recent].slice(0,15)));
-      break;
-    }
-  }
-  return selected;
+  return shuffle(bank.questions).slice(0, 7);
 }
 
-function personalize(question,name) {
-  return question.replaceAll("{{name}}",name.trim());
-}
-
-function buildLetter(name,recipient,questions,answers) {
-  const completed=questions.map((q,index)=>({question:personalize(q.text,name),answer:(answers[q.id]||"").trim(),index}))
-    .filter(item=>item.answer);
-  const lines=[
-    `Dear ${name},`,
-    "",
-    "I wanted to put a few things into words, especially the little things about you that make you so special to me.",
-    "",
-    completed.length ? "Here are some thoughts I hope you keep close:" : "I may not have all the right words, but I wanted you to know that you matter to me.",
-    ""
-  ];
-  completed.forEach((item,i)=>{
-    lines.push(`${i+1}. ${item.question}`);
-    lines.push(item.answer);
-    lines.push("");
+async function api(path, options = {}) {
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
   });
-  lines.push("I hope this reminds you how deeply appreciated you are. Thank you for being exactly who you are, and for all the little moments that become special simply because they are shared with you.");
-  lines.push("");
-  lines.push("With love,");
-  lines.push("Someone who cares about you");
-  return lines.join("\n");
+  const data = response.headers.get("content-type")?.includes("application/json")
+    ? await response.json()
+    : null;
+  if (!response.ok) throw new Error(data?.detail || "Something went wrong. Please try again.");
+  return data;
 }
 
-function makePdf(letter,name,template) {
-  const pdf=new jsPDF({unit:"mm",format:"a4"});
-  const styles={
-    classic:{bg:[255,253,250],accent:[139,75,78],ink:[47,39,37],muted:[133,119,111]},
-    romantic:{bg:[253,243,243],accent:[174,83,103],ink:[62,42,48],muted:[145,111,118]},
-    minimal:{bg:[255,255,255],accent:[73,91,91],ink:[38,45,45],muted:[120,130,130]}
-  };
-  const s=styles[template]||styles.classic;
-  const pageW=210,pageH=297,left=22,right=188;
-  const addBackground=()=>{
-    pdf.setFillColor(...s.bg);pdf.rect(0,0,pageW,pageH,"F");
-    pdf.setDrawColor(...s.accent);pdf.setLineWidth(.35);pdf.line(left,22,right,22);
-    pdf.setFont("times","bold");pdf.setFontSize(22);pdf.setTextColor(...s.accent);pdf.text("TellThem",left,16);
-  };
-  addBackground();
-  pdf.setFont("times","italic");pdf.setFontSize(12);pdf.setTextColor(...s.muted);pdf.text("A few things I wanted you to know",left,34);
-  pdf.setFont("times","bold");pdf.setFontSize(18);pdf.setTextColor(...s.ink);pdf.text(`For ${name}`,left,48);
-  pdf.setDrawColor(...s.accent);pdf.setLineWidth(.2);pdf.line(left,55,right,55);
-  pdf.setFont("times","normal");pdf.setFontSize(11);pdf.setTextColor(...s.ink);
-  const wrapped=pdf.splitTextToSize(letter,166);
-  let y=68;
-  for(const line of wrapped){
-    if(y>275){pdf.addPage();addBackground();y=35;}
-    pdf.text(line,left,y);y+=6;
-  }
-  const pages=pdf.getNumberOfPages();
-  for(let p=1;p<=pages;p++){
-    pdf.setPage(p);pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.setTextColor(...s.muted);
-    pdf.text("Made with care · TellThem",left,287);
-    pdf.text(`${p} / ${pages}`,right,287,{align:"right"});
-  }
-  return pdf;
+function loadRazorpay() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
 }
 
 export default function App() {
-  const [initialSession]=useState(()=>{
-    try{return JSON.parse(sessionStorage.getItem(STORAGE_KEY)||"null");}
-    catch{return null;}
+  const [savedSession] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null"); }
+    catch { return null; }
   });
-  const [recipient,setRecipient]=useState(initialSession?.recipient||"partner");
-  const [recipientName,setRecipientName]=useState(initialSession?.recipientName||"");
-  const [template,setTemplate]=useState(initialSession?.template||"classic");
-  const [questions,setQuestions]=useState(initialSession?.questions||[]);
-  const [answers,setAnswers]=useState(initialSession?.answers||{});
-  const [step,setStep]=useState(initialSession?.step||0);
-  const [stage,setStage]=useState(initialSession?.questions?.length===7?"questions":"home");
-  const [letter,setLetter]=useState("");
-  const [saved,setSaved]=useState(false);
+  const [recipient, setRecipient] = useState(savedSession?.recipient || "partner");
+  const [recipientName, setRecipientName] = useState(savedSession?.recipientName || "");
+  const [template, setTemplate] = useState(savedSession?.template || "classic");
+  const [questions, setQuestions] = useState(savedSession?.questions || []);
+  const [answers, setAnswers] = useState(savedSession?.answers || {});
+  const [step, setStep] = useState(savedSession?.step || 0);
+  const [stage, setStage] = useState(savedSession?.questions?.length === 7 ? "questions" : "home");
+  const [preview, setPreview] = useState(null);
+  const [previewToken, setPreviewToken] = useState("");
+  const [referralToken, setReferralToken] = useState(() => localStorage.getItem(REFERRAL_KEY) || "");
+  const [order, setOrder] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(ORDER_KEY) || "null"); }
+    catch { return null; }
+  });
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [paid, setPaid] = useState(false);
 
-  const current=questions[step];
-  const answeredCount=useMemo(()=>questions.filter(q=>(answers[q.id]||"").trim()).length,[questions,answers]);
+  const current = questions[step];
+  const answeredCount = useMemo(
+    () => questions.filter((q) => (answers[q.id] || "").trim()).length,
+    [questions, answers]
+  );
 
-  function saveSession(next={}) {
-    sessionStorage.setItem(STORAGE_KEY,JSON.stringify({
-      recipient,recipientName,template,questions,answers,step,...next
+  useEffect(() => {
+    // Resolve a creator referral once when the landing URL contains ?ref=slug.
+    const slug = new URLSearchParams(window.location.search).get("ref");
+    if (!slug) return;
+    let active = true;
+    api("/api/v1/referrals/resolve", {
+      method: "POST",
+      body: JSON.stringify({ referral_slug: slug, browser_token: referralToken || null })
+    }).then((result) => {
+      if (!active || !result?.eligible) return;
+      setReferralToken(result.referral_token);
+      localStorage.setItem(REFERRAL_KEY, result.referral_token);
+    }).catch(() => {
+      // Referral failure must never block a customer from creating a direct order.
+    });
+    return () => { active = false; };
+  }, []);
+
+  function saveSession(next = {}) {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+      recipient, recipientName, template, questions, answers, step, ...next
     }));
   }
+
   function startSession() {
-    const name=recipientName.trim();
-    if(!name){document.getElementById("recipient-name")?.focus();return;}
-    const selected=selectQuestions();
-    setQuestions(selected);setAnswers({});setStep(0);setStage("questions");setSaved(false);
-    sessionStorage.setItem(STORAGE_KEY,JSON.stringify({recipient,recipientName:name,template,questions:selected,answers:{},step:0}));
+    const name = recipientName.trim();
+    if (!name) {
+      document.getElementById("recipient-name")?.focus();
+      return;
+    }
+    const selected = selectQuestions();
+    setQuestions(selected);
+    setAnswers({});
+    setStep(0);
+    setPreview(null);
+    setPreviewToken("");
+    setStage("questions");
+    setMessage("");
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+      recipient, recipientName: name, template, questions: selected, answers: {}, step: 0
+    }));
   }
+
   function updateAnswer(value) {
-    const next={...answers,[current.id]:value};setAnswers(next);
-    saveSession({answers:next});
+    const next = { ...answers, [current.id]: value };
+    setAnswers(next);
+    saveSession({ answers: next });
   }
+
   function goToStep(nextStep) {
-    setStep(nextStep);saveSession({step:nextStep});
+    setStep(nextStep);
+    saveSession({ step: nextStep });
   }
-  function nextStep() {
-    if(step<6)goToStep(step+1);
-    else {
-      setLetter(buildLetter(recipientName,recipient,questions,answers));
+
+  async function createPreview() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await api("/api/v1/letters/preview", {
+        method: "POST",
+        body: JSON.stringify({
+          recipient_type: recipient,
+          recipient_name: recipientName.trim(),
+          template_id: template,
+          question_bank_version: "v1",
+          question_ids: questions.map((q) => q.id),
+          answers
+        })
+      });
+      setPreview(result.preview);
+      setPreviewToken(result.preview_token);
       setStage("preview");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
     }
   }
-  function downloadPdf() {
-    const pdf=makePdf(letter,recipientName.trim(),template);
-    pdf.save(`tellthem-for-${recipientName.trim().replace(/[^a-z0-9]+/gi,"-").toLowerCase()}.pdf`);
-    setSaved(true);
+
+  async function nextStep() {
+    if (step < 6) goToStep(step + 1);
+    else await createPreview();
   }
-  async function shareLetter() {
-    const pdf=makePdf(letter,recipientName.trim(),template);
-    const blob=pdf.output("blob");
-    const file=new File([blob],`tellthem-for-${recipientName.trim()}.pdf`,{type:"application/pdf"});
-    if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:`A letter for ${recipientName}`,text:"A few things I wanted you to know."});
-    else downloadPdf();
+
+  async function downloadPaidPdf(activeOrder = order) {
+    if (!activeOrder?.public_order_id || !activeOrder?.order_access_token) {
+      throw new Error("Your secure download session is unavailable. Please contact support.");
+    }
+    const response = await fetch(
+      API_BASE + "/api/v1/orders/" + encodeURIComponent(activeOrder.public_order_id) + "/pdf",
+      { headers: { "X-Order-Token": activeOrder.order_access_token } }
+    );
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      throw new Error(result?.detail || "Your PDF is not ready yet. Please retry.");
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "tellthem-personal-letter.pdf";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
   }
+
+  async function verifyAndDeliver(result, activeOrder = order) {
+    const verified = await api("/api/v1/payments/verify", {
+      method: "POST",
+      headers: { "X-Order-Token": activeOrder.order_access_token },
+      body: JSON.stringify({
+        razorpay_order_id: result.razorpay_order_id,
+        razorpay_payment_id: result.razorpay_payment_id,
+        razorpay_signature: result.razorpay_signature
+      })
+    });
+    if (!verified?.verified) {
+      setMessage("Payment is still being confirmed. You can check again in a moment.");
+      setStage("payment");
+      return;
+    }
+    setPaid(true);
+    setStage("success");
+    await downloadPaidPdf(activeOrder);
+  }
+
+  async function startCheckout() {
+    setBusy(true);
+    setMessage("");
+    try {
+      let activeOrder = order;
+      if (!activeOrder || activeOrder.preview_token !== previewToken) {
+        const idempotencyKey = crypto.randomUUID();
+        const result = await api("/api/v1/orders", {
+          method: "POST",
+          headers: { "Idempotency-Key": idempotencyKey },
+          body: JSON.stringify({ preview_token: previewToken, referral_token: referralToken || null })
+        });
+        activeOrder = { ...result, preview_token: previewToken };
+        setOrder(activeOrder);
+        sessionStorage.setItem(ORDER_KEY, JSON.stringify(activeOrder));
+      }
+      const loaded = await loadRazorpay();
+      if (!loaded) throw new Error("Secure checkout could not load. Check your connection and retry.");
+      const checkout = new window.Razorpay({
+        key: activeOrder.razorpay_key_id,
+        amount: activeOrder.amount,
+        currency: activeOrder.currency,
+        name: activeOrder.name,
+        description: activeOrder.description,
+        order_id: activeOrder.razorpay_order_id,
+        theme: { color: "#a6535b" },
+        handler: async (result) => {
+          setBusy(true);
+          try { await verifyAndDeliver(result, activeOrder); }
+          catch (error) { setMessage(error.message); setStage("payment"); }
+          finally { setBusy(false); }
+        },
+        modal: { ondismiss: () => setMessage("Checkout closed. Your order is still available in this tab; you can retry payment.") }
+      });
+      checkout.on("payment.failed", () => {
+        setMessage("Payment did not complete. No PDF has been unlocked. You can retry checkout.");
+      });
+      checkout.open();
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function retryDownload() {
+    setBusy(true);
+    setMessage("");
+    try { await downloadPaidPdf(); }
+    catch (error) { setMessage(error.message); }
+    finally { setBusy(false); }
+  }
+
   function resetAll() {
-    sessionStorage.removeItem(STORAGE_KEY);setQuestions([]);setAnswers({});setLetter("");setStep(0);setStage("home");setSaved(false);
+    sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(ORDER_KEY);
+    setQuestions([]);
+    setAnswers({});
+    setPreview(null);
+    setPreviewToken("");
+    setOrder(null);
+    setPaid(false);
+    setStep(0);
+    setStage("home");
+    setMessage("");
   }
 
   return <div className="app-shell">
     <header className="topbar">
-      <a className="brand" href="#" onClick={e=>{e.preventDefault();resetAll();}}><span className="brand-mark">t.</span><span>TellThem</span></a>
+      <a className="brand" href="#" onClick={(event) => { event.preventDefault(); resetAll(); }}>
+        <span className="brand-mark">t.</span><span>TellThem</span>
+      </a>
       <span className="top-note">A little space for honest words</span>
     </header>
 
-    {stage==="home"&&<main>
+    {stage === "home" && <main>
       <section className="hero">
         <div className="eyebrow"><span className="eyebrow-dot"></span> A more meaningful conversation starts here</div>
         <h1>Some things are<br/><em>better said</em> from the heart.</h1>
         <p className="hero-copy">Seven romantic questions about someone special. Your honest thoughts become a personal letter you can keep, download, or share.</p>
-        <div className="hero-actions"><button className="primary-btn" onClick={()=>document.getElementById("create-panel").scrollIntoView({behavior:"smooth"})}>Create your letter <span>↗</span></button><span className="micro-note">No login · No account · Your answers stay here</span></div>
+        <div className="hero-actions">
+          <button className="primary-btn" onClick={() => document.getElementById("create-panel").scrollIntoView({ behavior: "smooth" })}>Create your letter <span>↗</span></button>
+          <span className="micro-note">No login · Create for free · ₹10 to unlock the PDF</span>
+        </div>
         <div className="hero-art" aria-hidden="true"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="paper-card"><span className="paper-stamp">FOR YOU</span><div className="paper-script">Some words<br/>are worth<br/><i>keeping.</i></div><div className="paper-line"></div><div className="paper-sign">with love, always</div></div><span className="floating-heart heart-one">♡</span><span className="floating-heart heart-two">✳</span></div>
       </section>
-
       <section className="trust-strip">
         <div><strong>07</strong><span>questions per letter</span></div>
         <div><strong>{bank.total}</strong><span>romantic prompts</span></div>
-        <div><strong>0</strong><span>accounts required</span></div>
+        <div><strong>₹10</strong><span>complete PDF</span></div>
       </section>
-
       <section className="create-section" id="create-panel">
         <div className="section-heading"><span className="eyebrow">MAKE IT PERSONAL</span><h2>Who are these words for?</h2><p>Tell us their name. Every question will be written around them.</p></div>
         <div className="choice-grid recipient-grid">
-          {recipients.map(r=><button key={r.id} className={recipient===r.id?"choice-card selected":"choice-card"} onClick={()=>setRecipient(r.id)}><span className="choice-icon">♡</span><span>{r.label}</span><span className="choice-check">{recipient===r.id?"✓":"+"}</span></button>)}
+          {recipients.map((item) => <button key={item.id} className={recipient === item.id ? "choice-card selected" : "choice-card"} onClick={() => setRecipient(item.id)}><span className="choice-icon">♡</span><span>{item.label}</span><span className="choice-check">{recipient === item.id ? "✓" : "+"}</span></button>)}
         </div>
         <label className="recipient-name-label" htmlFor="recipient-name">Their name</label>
-        <input id="recipient-name" className="recipient-name-input" value={recipientName} onChange={e=>setRecipientName(e.target.value)} placeholder="e.g. Alex" maxLength={40} />
+        <input id="recipient-name" className="recipient-name-input" value={recipientName} onChange={(event) => setRecipientName(event.target.value)} placeholder="e.g. Alex" maxLength={40}/>
         <div className="section-heading compact-heading"><span className="eyebrow">YOUR LETTER STYLE</span><h2>Choose a feeling.</h2><p>Your answers stay the same; this changes the look of your PDF.</p></div>
         <div className="template-grid">
-          {templates.map(t=><button key={t.id} className={template===t.id?"template-card selected":"template-card"} onClick={()=>setTemplate(t.id)}><strong>{t.label}</strong><small>{t.hint}</small></button>)}
+          {templates.map((item) => <button key={item.id} className={template === item.id ? "template-card selected" : "template-card"} onClick={() => setTemplate(item.id)}><strong>{item.label}</strong><small>{item.hint}</small></button>)}
         </div>
         <button className="primary-btn start-btn" onClick={startSession}>Start my 7 questions <span>→</span></button>
-        <p className="privacy-line">Every prompt is romantic, affectionate, and about the person you named. Skip anything you don't want to answer.</p>
+        <p className="privacy-line">Your answers are sent securely to create a partial preview and are held temporarily for fulfilment. They are not saved in the business database.</p>
       </section>
-
-      <section className="how-section"><div className="section-heading"><span className="eyebrow">A SIMPLE LITTLE RITUAL</span><h2>Notice them. Put it into words.</h2></div><div className="how-grid"><article><span>01</span><h3>Name your person</h3><p>Choose who the letter is for and enter their name.</p></article><article><span>02</span><h3>Think about them</h3><p>Answer seven romantic questions about what makes them special to you.</p></article><article><span>03</span><h3>Give them your words</h3><p>Review the personalised question-and-answer letter and choose a PDF style.</p></article></div></section>
+      <section className="how-section"><div className="section-heading"><span className="eyebrow">A SIMPLE LITTLE RITUAL</span><h2>Notice them. Put it into words.</h2></div><div className="how-grid"><article><span>01</span><h3>Name your person</h3><p>Choose who the letter is for and enter their name.</p></article><article><span>02</span><h3>Think about them</h3><p>Answer seven romantic questions about what makes them special to you.</p></article><article><span>03</span><h3>Give them your words</h3><p>Preview the first part, then unlock your complete PDF for ₹10.</p></article></div></section>
     </main>}
 
-    {stage==="questions"&&current&&<main className="question-stage">
-      <div className="question-top"><button className="text-btn" onClick={()=>step>0?goToStep(step-1):setStage("home")}>← Back</button><span>THOUGHTS ABOUT {recipientName.toUpperCase()}</span><button className="text-btn" onClick={resetAll}>Exit</button></div>
-      <div className="progress-meta"><span>QUESTION {step+1} OF 7</span><span>{answeredCount} ANSWERED</span></div>
-      <div className="progress-track"><div style={{width:`${(step+1)/7*100}%`}}/></div>
-      <div className="question-card"><div className="question-category">{current.categoryLabel}</div><div className="question-number">0{step+1}</div><h1>{personalize(current.text,recipientName)}</h1><p>Think about {recipientName}. What would you genuinely say?</p><textarea value={answers[current.id]||""} onChange={e=>updateAnswer(e.target.value)} placeholder={`Write what you think about ${recipientName}...`} maxLength={1200} autoFocus/><div className="answer-meta"><span>Only your answers will appear in the letter.</span><span>{(answers[current.id]||"").length}/1200</span></div><div className="question-actions"><button className="secondary-btn" onClick={nextStep}>{step===6?"Finish letter":"Skip question"}</button><button className="primary-btn" onClick={nextStep}>{step===6?"Create my letter":"Next question"} <span>→</span></button></div></div>
-      <div className="step-dots">{questions.map((q,i)=><button key={q.id} aria-label={`Go to question ${i+1}`} className={i===step?"active":(answers[q.id]?"answered":"")} onClick={()=>goToStep(i)}/>)}</div>
+    {stage === "questions" && current && <main className="question-stage">
+      <div className="question-top"><button className="text-btn" onClick={() => step > 0 ? goToStep(step - 1) : setStage("home")}>← Back</button><span>THOUGHTS ABOUT {recipientName.toUpperCase()}</span><button className="text-btn" onClick={resetAll}>Exit</button></div>
+      <div className="progress-meta"><span>QUESTION {step + 1} OF 7</span><span>{answeredCount} ANSWERED</span></div>
+      <div className="progress-track"><div style={{ width: ((step + 1) / 7 * 100) + "%" }}/></div>
+      <div className="question-card"><div className="question-category">{current.categoryLabel}</div><div className="question-number">0{step + 1}</div><h1>{current.text.replaceAll("{{name}}", recipientName.trim())}</h1><p>Think about {recipientName}. What would you genuinely say?</p><textarea value={answers[current.id] || ""} onChange={(event) => updateAnswer(event.target.value)} placeholder={`Write what you think about ${recipientName}...`} maxLength={1200} autoFocus/><div className="answer-meta"><span>Skip anything you do not want to answer.</span><span>{(answers[current.id] || "").length}/1200</span></div><div className="question-actions"><button className="secondary-btn" onClick={nextStep} disabled={busy}>{step === 6 ? "Preview letter" : "Skip question"}</button><button className="primary-btn" onClick={nextStep} disabled={busy}>{busy ? "Preparing..." : step === 6 ? "Create my preview" : "Next question"} <span>→</span></button></div></div>
+      <div className="step-dots">{questions.map((question, index) => <button key={question.id} aria-label={`Go to question ${index + 1}`} className={index === step ? "active" : (answers[question.id] ? "answered" : "")} onClick={() => goToStep(index)}/>)}</div>
     </main>}
 
-    {stage==="privacy"&&<main className="preview-stage info-page"><button className="text-btn" onClick={()=>setStage("home")}>← Back to TellThem</button><span className="eyebrow">YOUR PRIVACY</span><h1>Private by design.</h1><p>TellThem does not require an account or store your answers on an application server. Your answers are processed in this browser. We use GoatCounter, when configured, to count aggregate site visits; it does not receive the answers you type into TellThem.</p><h2>What stays in this browser?</h2><p>Your selected questions and answers are held in page memory and sessionStorage for the current tab. A small list of recent question-set identifiers is kept in localStorage to reduce repeated combinations. The answer text is not stored in that history.</p><h2>What happens when you share?</h2><p>Nothing is sent until you choose to download or share. If you use the device share sheet, the browser and destination app handle the file according to their own policies.</p><button className="secondary-btn" onClick={resetAll}>Clear this session</button></main>}
-
-    {stage==="about"&&<main className="preview-stage info-page"><button className="text-btn" onClick={()=>setStage("home")}>← Back to TellThem</button><span className="eyebrow">ABOUT THE PROJECT</span><h1>For the things that are easier to write.</h1><p>TellThem is a little space to notice someone, answer romantic questions about them, and turn your own words into a personal letter.</p><p>There are no accounts, relationship scores, or promises about how another person will respond. You stay in control of what you write and whether you share it.</p></main>}
-
-    {stage==="preview"&&<main className="preview-stage">
-      <div className="preview-head"><span className="eyebrow">YOUR WORDS, YOUR WAY</span><h1>A letter for {recipientName}.</h1><p>Your answers are now paired with the questions that inspired them. Edit anything before sharing.</p></div>
-      <div className={`letter-sheet letter-${template}`}><div className="letter-brand">TellThem <span>✳</span></div><div className="letter-recipient">For {recipientName}</div><textarea className="letter-editor" value={letter} onChange={e=>setLetter(e.target.value)} aria-label="Edit your personalised letter"/><div className="letter-foot">Made with honesty · TellThem</div></div>
-      <div className="preview-actions"><button className="secondary-btn" onClick={()=>{setStage("questions");goToStep(6);}}>← Edit answers</button><button className="secondary-btn" onClick={downloadPdf}>↓ Download PDF</button><button className="primary-btn" onClick={shareLetter}>Share letter ↗</button></div>
-      {saved&&<p className="success-note">Your PDF download has started.</p>}<button className="text-btn reset-link" onClick={resetAll}>Start a new letter</button>
+    {stage === "preview" && preview && <main className="preview-stage">
+      <div className="preview-head"><span className="eyebrow">YOUR WORDS, YOUR WAY</span><h1>A letter for {recipientName}.</h1><p>This is a partial preview. The complete letter is generated securely after verified payment.</p></div>
+      <div className={`letter-sheet letter-${template}`}>
+        <div className="letter-brand">TellThem <span>✳</span></div>
+        <div className="letter-recipient">For {recipientName}</div>
+        {preview.blocks.map((block, index) => <div className="preview-block" key={index}>
+          {block.type === "greeting" && <h3>{block.text}</h3>}
+          {block.type === "question_answer" && <><p className="preview-question">{block.question}</p><p className="preview-answer">{block.answer}</p></>}
+          {block.type === "locked" && <p className="preview-locked">{block.text}</p>}
+        </div>)}
+        <div className="letter-foot">Made with honesty · TellThem</div>
+      </div>
+      <div className="paywall-panel"><span className="eyebrow">COMPLETE YOUR LETTER</span><h2>Unlock the full PDF for ₹10</h2><p>One-time payment. Your complete personalised letter, ready to download and share.</p><button className="primary-btn" onClick={startCheckout} disabled={busy}>{busy ? "Preparing secure checkout..." : "Unlock for ₹10"} <span>→</span></button><button className="secondary-btn" onClick={() => { setStage("questions"); goToStep(6); }}>← Edit answers</button></div>
+      {message && <p className="notice" role="alert">{message}</p>}
+      <button className="text-btn reset-link" onClick={resetAll}>Start a new letter</button>
     </main>}
 
-    <footer className="footer"><VisitCounter/><div className="footer-brand">TellThem<span>✳</span></div><p>For the things that are easier to write.</p><div className="footer-links"><a href="#privacy" onClick={e=>{e.preventDefault();setStage("privacy");}}>Privacy</a><a href="#about" onClick={e=>{e.preventDefault();setStage("about");}}>About</a></div><small>© {new Date().getFullYear()} TellThem. Made with care.</small></footer>
+    {stage === "payment" && <main className="preview-stage info-page">
+      <span className="eyebrow">PAYMENT STATUS</span><h1>Let's finish your letter.</h1>
+      <p>{message || "Your order is ready. Complete checkout or retry if the payment window was closed."}</p>
+      <button className="primary-btn" onClick={startCheckout} disabled={busy}>{busy ? "Please wait..." : "Retry secure checkout · ₹10"}</button>
+      <button className="secondary-btn" onClick={() => setStage("preview")}>Back to preview</button>
+    </main>}
+
+    {stage === "success" && <main className="preview-stage info-page">
+      <span className="eyebrow">PAYMENT VERIFIED</span><h1>Your letter is ready.</h1>
+      <p>Your ₹10 payment was verified by the TellThem server. Your PDF is generated only after this verification.</p>
+      <button className="primary-btn" onClick={retryDownload} disabled={busy}>{busy ? "Preparing PDF..." : "Download your PDF ↓"}</button>
+      {message && <p className="notice" role="alert">{message}</p>}
+      <button className="text-btn reset-link" onClick={resetAll}>Create another letter</button>
+    </main>}
+
+    {stage === "privacy" && <main className="preview-stage info-page"><button className="text-btn" onClick={() => setStage("home")}>← Back to TellThem</button><span className="eyebrow">YOUR PRIVACY</span><h1>Private by design.</h1><p>TellThem does not require a customer account. When you request a preview, your selected questions, recipient name and answers are sent over HTTPS to the TellThem backend. The backend encrypts this content before storing it in a temporary Redis store with a 24-hour default expiry. It is not written to the financial PostgreSQL tables or sent to analytics. The final PDF is generated in memory only after a verified captured payment.</p><h2>What stays in this browser?</h2><p>Your draft answers remain in sessionStorage for this tab. A referral token may be stored in localStorage for 30-day attribution. Your order access token is held in sessionStorage for secure download retry in the same tab.</p><h2>What should I know?</h2><p>If temporary content expires or browser session data is cleared before fulfilment, you may need to contact support. Do not enter highly sensitive personal information.</p><button className="secondary-btn" onClick={resetAll}>Clear this session</button></main>}
+
+    {stage === "about" && <main className="preview-stage info-page"><button className="text-btn" onClick={() => setStage("home")}>← Back to TellThem</button><span className="eyebrow">ABOUT THE PROJECT</span><h1>For the things that are easier to write.</h1><p>TellThem is a little space to notice someone, answer romantic questions about them, and turn your own words into a personal letter.</p><p>Create for free. Pay ₹10 only when you want to unlock the complete downloadable PDF.</p></main>}
+
+    <footer className="footer"><VisitCounter/><div className="footer-brand">TellThem<span>✳</span></div><p>For the things that are easier to write.</p><div className="footer-links"><a href="#privacy" onClick={(event) => { event.preventDefault(); setStage("privacy"); }}>Privacy</a><a href="#about" onClick={(event) => { event.preventDefault(); setStage("about"); }}>About</a></div><small>© {new Date().getFullYear()} TellThem. Made with care.</small></footer>
   </div>;
 }

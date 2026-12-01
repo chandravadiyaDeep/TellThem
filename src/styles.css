@@ -24,3 +24,16 @@
 .letter-minimal{background:#fff;border-color:#dce2e2;box-shadow:none}
 .letter-minimal .letter-brand span{color:#495b5b}
 @media(max-width:600px){.template-grid{grid-template-columns:1fr}.recipient-name-label{margin-top:24px}}
+
+/* V1 payment-gated preview and secure checkout states */
+.preview-block { margin: 14px 0; color: #4d413c; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.preview-question { font-family: "Playfair Display",serif; font-size: 17px; color: #a6535b; margin: 16px 0 5px; }
+.preview-answer { font-size: 14px; line-height: 1.8; margin: 0; }
+.preview-locked { margin-top: 24px; padding: 18px; border: 1px dashed #c99ca0; color: #8b5960; background: #fff8f7; text-align: center; }
+.paywall-panel { max-width: 620px; margin: 28px auto; padding: 28px; background: #fffdfa; border: 1px solid #eadbd5; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.paywall-panel h2 { font-family: "Playfair Display",serif; font-size: 30px; font-weight: 500; margin: 0; }
+.paywall-panel p { color: #766d68; line-height: 1.7; max-width: 430px; }
+.paywall-panel .secondary-btn { margin-top: 4px; }
+.notice { max-width: 620px; margin: 18px auto; padding: 14px 18px; background: #fff4ed; color: #80513d; border: 1px solid #ead2c4; font-size: 13px; line-height: 1.6; }
+button:disabled { opacity: .55; cursor: not-allowed; transform: none !important; }
+@media (max-width: 640px) { .paywall-panel { margin: 20px 16px; padding: 22px 16px; } .paywall-panel h2 { font-size: 25px; } }
