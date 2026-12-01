@@ -102,6 +102,8 @@ async def admin_actor(request: Request, authorization: str | None = Header(defau
     )
     if not row:
         raise HTTPException(403, "Admin access required")
+    if row["role"] == "read_only" and request.method not in {"GET", "HEAD"}:
+        raise HTTPException(403, "Read-only administrator cannot perform this action")
     return row
 
 
@@ -696,6 +698,12 @@ async def reverse_commission(commission_id: uuid.UUID, payload: dict, request: R
                 return {"reversed": True, "already_reversed": True}
             if row["status"] == "paid":
                 raise HTTPException(409, "Paid commission requires a separate recovery adjustment")
+            reserved = await conn.fetchval(
+                """SELECT EXISTS(SELECT 1 FROM private.payout_items
+                   WHERE commission_id=$1 AND allocation_state='reserved')""", commission_id
+            )
+            if reserved:
+                raise HTTPException(409, "Commission is reserved in a payout; release the payout allocation first")
             await conn.execute(
                 "UPDATE private.commissions SET status='reversed', reversed_at=now(), updated_at=now() WHERE id=$1",
                 commission_id
