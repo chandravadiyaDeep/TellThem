@@ -31,7 +31,7 @@ The backend refuses to start if required settings are missing. No credentials ar
 - `POST /api/v1/payments/verify`
 - `POST /api/v1/webhooks/razorpay`
 - `GET /api/v1/orders/{public_id}/pdf`
-- Admin overview and affiliate management endpoints
+- Admin overview, affiliate management, order/commission review and manual payout endpoints
 
 ## Important implementation boundaries
 
@@ -40,7 +40,7 @@ The backend refuses to start if required settings are missing. No credentials ar
 - Customer answers are AES-256-GCM encrypted in Redis with a TTL; they are not written to PostgreSQL or logs.
 - PDFs are generated in memory and streamed with no-store headers.
 - A verified Razorpay captured payment is required before PDF generation.
-- The current transient content TTL is 24 hours by default. A paid customer whose content expires must contact support; this recovery limitation must be accepted or improved before pilot.
+- The current transient content TTL is 24 hours by default. The order access capability is held in sessionStorage; closing the tab loses the retry credential. Both limitations require an approved recovery design before pilot.
 - Refund and chargeback policy, payout threshold/hold/schedule, same-site order-token transport, and complete creator self-service remain release-gate decisions.
 - Security review and executable integration tests are still required. This code is not production approval.
 
