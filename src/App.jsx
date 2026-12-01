@@ -257,7 +257,11 @@ export default function App() {
     }
     setPaid(true);
     setStage("success");
-    await downloadPaidPdf(activeOrder);
+    try {
+      await downloadPaidPdf(activeOrder);
+    } catch (error) {
+      setMessage(error.message);
+    }
   }
 
   async function startCheckout() {
