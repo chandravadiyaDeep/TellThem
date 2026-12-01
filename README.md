@@ -11,7 +11,7 @@ Creator referral or direct visit → choose recipient → answer seven questions
 - `src/` — React 19 + Vite customer frontend.
 - `backend/` — FastAPI service, Supabase PostgreSQL access, transient encrypted content handling, Razorpay integration and PDF fulfilment.
 - `docs/architecture/` — system and squad contracts.
-- `docs/setup/` — owner-operated Supabase setup and SQL verification.
+- `docs/setup/` — owner-operated Supabase setup, SQL verification and backend configuration guide.
 - `task-reports/` — squad and implementation reports.
 - `render.yaml` — proposed Render backend service blueprint.
 
